@@ -39,9 +39,14 @@
 </template>
 
 <script>
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { BarChart, LineChart, PieChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
 import { renderMarkdown } from './markdown'
 import { getAiChatConfig } from './config'
+
+echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, CanvasRenderer])
 
 export default {
   name: 'AiChatResult',
@@ -50,11 +55,12 @@ export default {
     result: {
       type: Object,
       default: () => ({})
-    }
+    },
+    fallbackText: { type: String, default: '' }
   },
   computed: {
     richHtml() {
-      return renderMarkdown(this.result && this.result.text)
+      return renderMarkdown(this.result?.text || this.fallbackText)
     },
     tables() {
       return (this.result && this.result.tables) || []
@@ -86,6 +92,7 @@ export default {
     },
     // 按 table_id + x_key/y_key 从引用表格取数渲染 ECharts
     renderCharts() {
+      this.disposeCharts()
       const charts = this.charts
       if (!charts.length) return
       const refs = this.$refs
@@ -103,8 +110,8 @@ export default {
     },
     buildOption(chart, categories, values) {
       // 以组件主题色作图表主色，其余取内置互补色板
-      const primary = (getAiChatConfig().theme || {}).primary || '#2f7a68'
-      const palette = [primary, '#5aa9d6', '#f0a35e', '#8b7fd0', '#e0836f', '#67c3a6']
+      const primary = (getAiChatConfig().theme || {}).primary || '#2f74e8'
+      const palette = [primary, '#5aa9d6', '#f0a35e', '#8b7fd0', '#e0836f', '#4783e3']
       if (chart.type === 'pie') {
         return {
           color: palette,
@@ -136,10 +143,11 @@ export default {
 
 <style lang="scss" scoped>
 .ai-chat-result {
-  font-size: 12.5px;
-  line-height: 1.78;
-  color: #3c4b42;
-  word-break: break-word;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 .acr-text {
   min-width: 0;
@@ -159,48 +167,49 @@ export default {
   ::v-deep .acr-md h4,
   ::v-deep .acr-md h5,
   ::v-deep .acr-md h6 {
-    margin: 12px 0 6px;
+    display: block;
+    margin: 1em 0 .4em;
     font-weight: 600;
     line-height: 1.5;
-    color: #2b3a31;
+    color: #2a313b;
   }
   ::v-deep .acr-md h1 {
-    font-size: 16px;
+    font-size: 1.38em;
   }
   ::v-deep .acr-md h2 {
-    font-size: 14.5px;
+    font-size: 1.25em;
   }
   ::v-deep .acr-md h3 {
-    font-size: 13.5px;
+    font-size: 1.12em;
   }
   ::v-deep .acr-md h4,
   ::v-deep .acr-md h5,
   ::v-deep .acr-md h6 {
-    font-size: 12.5px;
+    font-size: 1em;
   }
   ::v-deep .acr-md p {
-    margin: 0 0 6px;
+    margin: 0 0 .75em;
   }
   ::v-deep .acr-md ul,
   ::v-deep .acr-md ol {
-    margin: 0 0 6px;
+    margin: 0 0 .75em;
     padding-left: 20px;
   }
   ::v-deep .acr-md li {
-    margin: 2px 0;
+    margin: .32em 0;
   }
   ::v-deep .acr-md li::marker {
-    color: #8aa096;
+    color: #8992a1;
   }
   ::v-deep .acr-md strong {
     font-weight: 600;
-    color: #2b3a31;
+    color: #2a313b;
   }
   ::v-deep .acr-md em {
     font-style: italic;
   }
   ::v-deep .acr-md a {
-    color: var(--aichat-primary, #2f7a68);
+    color: var(--aichat-primary, #2f74e8);
     text-decoration: none;
 
     &:hover {
@@ -211,54 +220,54 @@ export default {
     padding: 1px 5px;
     margin: 0 2px;
     font-family: Consolas, Monaco, monospace;
-    font-size: 12px;
-    background: #eef3f0;
+    font-size: .94em;
+    background: #eef0f3;
     border-radius: 4px;
   }
   ::v-deep .acr-md pre {
     padding: 10px 12px;
     margin: 0 0 8px;
     overflow-x: auto;
-    background: #f5f7f6;
+    background: #f5f6f7;
     border-radius: 8px;
 
     code {
       padding: 0;
       margin: 0;
       font-family: Consolas, Monaco, monospace;
-      font-size: 12px;
+      font-size: .94em;
       background: none;
       border-radius: 0;
     }
   }
   ::v-deep .acr-md blockquote {
     padding: 2px 0 2px 10px;
-    margin: 0 0 6px;
-    color: #6b7a70;
-    border-left: 3px solid var(--aichat-primary, #2f7a68);
+    margin: 0 0 .75em;
+    color: #6a717b;
+    border-left: 3px solid var(--aichat-primary, #2f74e8);
   }
   ::v-deep .acr-md hr {
     margin: 10px 0;
     border: 0;
-    border-top: 1px solid #e3e9e5;
+    border-top: 1px solid #e3e5e9;
   }
   ::v-deep .acr-md table {
     width: 100%;
     margin: 8px 0;
-    font-size: 12px;
+    font-size: .94em;
     border-collapse: collapse;
   }
   ::v-deep .acr-md th,
   ::v-deep .acr-md td {
-    padding: 6px 8px;
+    padding: 8px 10px;
     text-align: left;
     word-break: break-word;
-    border: 1px solid #e7ece8;
+    border: 1px solid #dfe8f5;
   }
   ::v-deep .acr-md th {
     font-weight: 600;
-    color: #5b6b62;
-    background: var(--aichat-primary-soft, #f4f9f6);
+    color: #5a616c;
+    background: var(--aichat-primary-soft, #f2f6fb);
   }
 }
 .acr-warnings {
@@ -269,7 +278,7 @@ export default {
   border-radius: 8px;
 }
 .acr-warning {
-  font-size: 11.5px;
+  font-size: .9em;
   line-height: 1.6;
   color: #8a6d1f;
 }
@@ -286,13 +295,14 @@ export default {
   border-radius: 50%;
 }
 .acr-table-wrap {
-  margin: 8px 0;
+  margin: 14px 0;
+  overflow-x: auto;
 }
 .acr-table-title {
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: .94em;
   font-weight: 600;
-  color: var(--aichat-primary, #2f7a68);
+  color: var(--aichat-primary, #2f74e8);
 }
 .acr-truncated {
   font-weight: 400;
@@ -300,31 +310,31 @@ export default {
 }
 .acr-table {
   width: 100%;
-  font-size: 12px;
+  font-size: .94em;
   table-layout: fixed;
   border-collapse: collapse;
 }
 .acr-table th,
 .acr-table td {
-  padding: 6px 8px;
+  padding: 8px 10px;
   overflow: hidden;
   text-align: left;
   text-overflow: ellipsis;
-  border: 1px solid #e7ece8;
+  border: 1px solid #dfe8f5;
 }
 .acr-table th {
   font-weight: 600;
-  color: #5b6b62;
-  background: var(--aichat-primary-soft, #f4f9f6);
+  color: #5a616c;
+  background: var(--aichat-primary-soft, #f2f6fb);
 }
 .acr-chart-wrap {
   margin: 10px 0;
 }
 .acr-chart-title {
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: .94em;
   font-weight: 600;
-  color: var(--aichat-primary, #2f7a68);
+  color: var(--aichat-primary, #2f74e8);
 }
 .acr-chart {
   width: 100%;

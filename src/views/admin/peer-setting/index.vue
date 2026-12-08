@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">PEER BENCHMARK SETTINGS</div>
         <h1>同辈对标设置</h1>
       </div>
     </div>

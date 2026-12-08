@@ -63,7 +63,7 @@
           <span class="gain">补齐后 +{{ -r.gap }} 分</span>
         </div>
       </template>
-      <div v-else class="excl-note" style="border-color:#cfe0d6;background:#f4f8f5;color:#3f7a63">
+      <div v-else class="excl-note" style="border-color:#c9d4e6;background:#f3f5f9;color:#2a518f">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6L9 17l-5-5"/></svg>
         <span>各评分项均已达标，无缺口。</span>
       </div>

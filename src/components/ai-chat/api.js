@@ -4,10 +4,11 @@ import { getAiChatConfig } from './config'
 // ==================== AI 通用会话（会话管理 + 业务对话）====================
 // 公共组件专用：直接依赖 axios，不耦合任何宿主请求库/业务实例。
 // baseURL、X-Caller、Authorization 均来自 config.js 运行时配置（注册时注入）。
-// 后端为动作式路径：/ai/conversation/*、/ai/message/*、/ai/run/*、/ai/queue/*
+// 后端为动作式路径：/ai/conversation/*、/ai/message/*、/ai/run/*、/ai/agent/*
 const CONV_BASE = '/ai/conversation'
 const MSG_BASE = '/ai/message'
 const RUN_BASE = '/ai/run'
+const AGENT_BASE = '/ai/agent'
 
 // 统一请求：注入 baseURL、超时、X-Caller 与用户令牌，返回后端响应体 { code, success, data, msg }
 function request(options) {
@@ -24,7 +25,10 @@ function request(options) {
       ...options,
       headers
     })
-    .then((res) => res.data)
+    .then(({ data }) => {
+      if (!data || data.success === false) throw new Error((data && data.msg) || '会话请求失败')
+      return data
+    })
 }
 
 // ---------- 会话管理 ----------
@@ -71,19 +75,11 @@ export function chatMessageFeedback(data) {
   return request({ url: `${MSG_BASE}/saveFeedback`, method: 'post', data })
 }
 
-// ---------- 业务对话（消息投递 + Run 执行）----------
+// ---------- 业务对话（AG-UI 消息投递 + Run 执行）----------
 
-// 发送消息（默认排队）POST /ai/message/send
-// data: { conversation_id, client_message_id, user_input, files?, optional_tools?, delivery?, expected_run_id? }
-// HTTP 202 仅表示消息已持久化；响应 data 为 DeliveryView { message_id, delivery, delivery_status, run_id, queue_position }
-export function chatMessageSend(data) {
-  return request({ url: `${MSG_BASE}/send`, method: 'post', data })
-}
-
-// 撤回待处理消息 POST /ai/message/withdraw
-// data: { conversation_id, message_id }
-export function chatMessageWithdraw(data) {
-  return request({ url: `${MSG_BASE}/withdraw`, method: 'post', data })
+// RunAgentInput 仅包含一条新增用户消息。使用响应的 data.run_id 观察和取消执行。
+export function chatAgentSubmit(data) {
+  return request({ url: `${AGENT_BASE}/submit`, method: 'post', data })
 }
 
 // 查询业务对话执行状态 GET /ai/run/getDetail
@@ -98,13 +94,8 @@ export function chatRunCancel(data) {
   return request({ url: `${RUN_BASE}/cancel`, method: 'post', data })
 }
 
-// 订阅会话事件（跨任务，SSE）完整 URL，供 sse.js 裸 fetch 使用
-// params: { conversation_id, after?, follow? }；会话级游标，事件流须用 fetch + Authorization/X-Caller，不能用 EventSource
-export function chatConversationEventsUrl(params) {
+// 由 HttpAgent 通过 POST/SSE 观察已投递的 Run。
+export function chatAgentRunUrl() {
   const cfg = getAiChatConfig()
-  const query = Object.keys(params || {})
-    .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
-    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
-    .join('&')
-  return `${cfg.baseURL}${CONV_BASE}/subscribeEvents${query ? '?' + query : ''}`
+  return `${cfg.baseURL}${AGENT_BASE}/run`
 }

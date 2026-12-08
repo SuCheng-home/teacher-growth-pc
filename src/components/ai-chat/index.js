@@ -13,7 +13,7 @@ import AiChatDialog from './ai-chat-dialog.vue'
 //   Vue.use(AiChat, {
 //     caller: 'xxx',                       // X-Caller 调用方标识
 //     baseURL: 'https://agent.zhxiaoyuan.cn', // AI 网关地址（可选，有默认值；接口为 /ai/conversation|message|run/*）
-//     theme: { primary: '#2f7a68' },      // 主题色（可选，有默认值）
+//     theme: { primary: '#2f74e8' },      // 主题色（可选，有默认值）
 //     getToken: () => store.getters.token // 令牌获取函数（鉴权必需）
 //   })
 const components = {

@@ -2,7 +2,6 @@
   <!-- ⑤ 下一步动作：可执行入口卡，卡片正文按最近成功分析结果生成，点击跳转对应业务页 -->
   <section v-show="enabled" id="sec-use">
     <div class="card">
-      <div class="sec-eyebrow">{{ cfg.eyebrow }}</div>
       <h2 class="sec-h"><i :data-lucide="cfg.icon"></i>{{ cfg.title }}</h2>
       <div class="sec-sub">{{ cfg.sub }}</div>
 

@@ -8,7 +8,6 @@
     @close="handleClose"
   >
     <div slot="title" class="prd-head">
-      <div class="dlg-eyebrow">{{ eyebrow }}</div>
       <div class="dlg-title">{{ title }}</div>
     </div>
 
@@ -53,8 +52,6 @@ export default {
   name: 'ParseResultDialog',
   props: {
     visible: { type: Boolean, default: false },
-    // 顶部小徽标（对应工作台样式 eyebrow 文案）
-    eyebrow: { type: String, default: 'PREVIEW' },
     // 主标题
     title: { type: String, default: '解析结果预览' },
     // 右侧渲染区顶部标题
@@ -158,8 +155,8 @@ export default {
   font-weight: 500;
 }
 .prd-tag-ok {
-  background: #ecfdf5;
-  color: #047857;
+  background: #ecf2fd;
+  color: #093273;
 }
 .prd-tag-err {
   background: #fef2f2;

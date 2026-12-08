@@ -115,8 +115,8 @@ export default {
   border-left: 1px solid var(--line, #e5e7eb);
 }
 .ppp-toggle button.on {
-  background: var(--hi-bg, #ecfdf5);
-  color: var(--hi, #047857);
+  background: var(--hi-bg, #ecf2fd);
+  color: var(--hi, #093273);
   font-weight: 600;
 }
 .ppp-body {

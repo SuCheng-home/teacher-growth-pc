@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">AI PARAMETERS</div>
         <h1>参数配置</h1>
       </div>
       <div class="bar">

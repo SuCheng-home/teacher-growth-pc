@@ -2,7 +2,6 @@
   <!-- ③-2 同辈对比报告：汇总展示全部同辈组的对比分析结果，逐组展开六维分位明细，底部按跨组分位收口总体定位 -->
   <section v-show="enabled" id="sec-peer-report">
     <div class="card">
-      <div class="sec-eyebrow">{{ cfg.eyebrow }}</div>
       <h2 class="sec-h"><i :data-lucide="cfg.icon"></i>{{ cfg.title }}</h2>
       <div class="sec-sub">{{ cfg.sub }}</div>
 
@@ -55,8 +54,8 @@
                     <div v-if="row.dimensions.length" class="pc-metric">
                       <div v-for="dim in row.dimensions" :key="'m-' + dim.title" class="pc-mline">
                         <span>我 · {{ dim.title }}</span>
-                        <div class="pc-mtrack"><div class="pc-mfill" :style="{ width: dim.ratio + '%' }"></div></div>
-                        <b>{{ dim.ratio }}</b>
+                        <div class="pc-mtrack"><div v-if="dim.ratio != null" class="pc-mfill" :style="{ width: dim.ratio + '%' }"></div></div>
+                        <b>{{ dim.ratio ?? '—' }}</b>
                       </div>
                       <div class="pc-mline ref">
                         <span>{{ cfg.medianLabel }}</span>
@@ -68,7 +67,7 @@
                     <ul class="pc-points">
                       <li v-if="row.hasStat"><b>综合表现：</b>综合得分 {{ row.totalScore }} 分，组内第 {{ row.totalRank }} 名（超过组内 {{ row.totalRatio }}% 的人）</li>
                       <li v-for="dim in row.dimensions" :key="'p-' + dim.title">
-                        <b>{{ dim.title }}</b>：组内分位 <b>{{ dim.ratio }}%</b>｜我的得分 {{ dim.score }}／组内平均 {{ dim.avgScore }}／组内最高 {{ dim.topScore }}<template v-if="dim.topAwardName">｜组内标杆「{{ dim.topAwardName }}」{{ dim.topUserName }}</template>
+                        <b>{{ dim.title }}</b>：组内分位 <b>{{ dim.ratio == null ? '—' : dim.ratio + '%' }}</b>｜我的得分 {{ dim.score }}／组内平均 {{ dim.avgScore }}／组内最高 {{ dim.topScore }}<template v-if="dim.topAwardName">｜组内标杆「{{ dim.topAwardName }}」{{ dim.topUserName }}</template>
                       </li>
                       <li><b>{{ cfg.strongLabel }}</b>{{ row.strong.length ? row.strong.join('、') : '暂无' }}</li>
                       <li><b>{{ cfg.weakLabel }}</b>{{ row.weak.length ? row.weak.join('、') : '暂无' }}</li>
@@ -103,7 +102,7 @@
 <script>
 import { PORTRAIT_PEER_REPORT } from '@/constants/growth-portrait';
 import { MIN_GROUP_SAMPLE_SIZE } from '@/constants/growth-peer';
-import { GROUP_MEDIAN_RATIO } from '@/utils/peer-benchmark';
+import { GROUP_MEDIAN_RATIO, readPeerPercent } from '@/utils/peer-benchmark';
 
 // 组内中位分位（50）：各维度分位与它比较得出高于 / 持平 / 低于
 const MEDIAN_RATIO = Math.round(GROUP_MEDIAN_RATIO * 100);
@@ -130,8 +129,9 @@ export default {
     // 汇总行：一个同辈组一行，综合分位取组内超过比例，定位按与中位的分位差判定
     rows() {
       return (this.groups || []).map(group => {
-        const hasStat = group.totalRatio !== null && group.totalRatio !== undefined;
-        const totalRatio = hasStat ? Math.round(group.totalRatio) : 0;
+        const percent = readPeerPercent(group.totalRatio);
+        const hasStat = percent != null;
+        const totalRatio = hasStat ? Math.round(percent) : null;
         return {
           name: group.name || '未命名组',
           label: group.label || '—',
@@ -156,6 +156,9 @@ export default {
       const list = [];
       this.rows.forEach(row => {
         row.dimensions.forEach(dim => {
+          if (dim.ratio == null) {
+            return;
+          }
           if (!map[dim.title]) {
             map[dim.title] = { title: dim.title, ratios: [] };
             list.push(map[dim.title]);
@@ -211,19 +214,25 @@ export default {
     },
     // 维度明细归一：分位取整（0-100），得分为一位小数，缺失以 — 占位
     normalizeDimensions(dimensions) {
-      return (dimensions || []).map(dim => ({
-        title: dim.dimensionTitle || '未命名维度',
-        ratio: Math.round(dim.ratio || 0),
-        score: this.numText(dim.score),
-        avgScore: this.numText(dim.avgScore),
-        topScore: this.numText(dim.topScore),
-        topAwardName: dim.topAwardName || '',
-        topUserName: dim.topUserName || ''
-      }));
+      return (dimensions || []).map(dim => {
+        const percent = readPeerPercent(dim.ratio);
+        return {
+          title: dim.dimensionTitle || '未命名维度',
+          ratio: percent == null ? null : Math.round(percent),
+          score: this.numText(dim.score),
+          avgScore: this.numText(dim.avgScore),
+          topScore: this.numText(dim.topScore),
+          topAwardName: dim.topAwardName || '',
+          topUserName: dim.topUserName || ''
+        };
+      });
     },
     numText(value) {
-      if (value === null || value === undefined || value === '') return '—';
-      return Math.round((Number(value) || 0) * 10) / 10;
+      if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) {
+        return '—';
+      }
+      const number = Number(value);
+      return Number.isFinite(number) ? Math.round(number * 10) / 10 : '—';
     },
     // 定位计数：某定位下的同辈组数
     groupCount(key) {

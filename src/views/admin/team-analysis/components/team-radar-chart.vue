@@ -3,13 +3,13 @@
   <div class="radar-wrap">
     <svg viewBox="0 0 400 400" role="img" :aria-label="ariaLabel">
       <g>
-        <polygon v-for="r in rings" :key="'ring-' + r" :points="polyOfScale(r)" fill="none" stroke="#e7ece8" stroke-width="1" />
-        <line v-for="i in axisIndex" :key="'sp-' + i" x1="200" y1="206" :x2="point(i, 1)[0]" :y2="point(i, 1)[1]" stroke="#e7ece8" stroke-width="1" />
-        <polygon v-if="hasRef" :points="refPoly" fill="none" stroke="#bcc9be" stroke-width="1.5" stroke-dasharray="4 3" />
-        <polygon :points="grpPoly" fill="rgba(63,138,114,.15)" stroke="#3f8a72" stroke-width="2" />
-        <circle v-for="(v, i) in values" :key="'dot-' + i" :cx="point(i, v)[0]" :cy="point(i, v)[1]" r="3.4" fill="#3f8a72" />
-        <text v-for="(d, i) in dims" :key="'lb-' + i" :x="labelPos(i)[0]" :y="labelPos(i)[1]" :text-anchor="labelPos(i)[2]" font-size="12" fill="#3a4a41">{{ d }}</text>
-        <text v-for="(v, i) in values" :key="'vl-' + i" :x="valuePos(i)[0]" :y="valuePos(i)[1]" :text-anchor="valuePos(i)[2]" font-size="10.5" fill="#2f7a68">{{ percentText(v) }}</text>
+        <polygon v-for="r in rings" :key="'ring-' + r" :points="polyOfScale(r)" fill="none" stroke="#dfe8f5" stroke-width="1" />
+        <line v-for="i in axisIndex" :key="'sp-' + i" x1="200" y1="206" :x2="point(i, 1)[0]" :y2="point(i, 1)[1]" stroke="#dfe8f5" stroke-width="1" />
+        <polygon v-if="hasRef" :points="refPoly" fill="none" stroke="#bbc1ca" stroke-width="1.5" stroke-dasharray="4 3" />
+        <polygon :points="grpPoly" fill="rgba(37,86,164,.15)" stroke="#2556a4" stroke-width="2" />
+        <circle v-for="(v, i) in values" :key="'dot-' + i" :cx="point(i, v)[0]" :cy="point(i, v)[1]" r="3.4" fill="#2556a4" />
+        <text v-for="(d, i) in dims" :key="'lb-' + i" :x="labelPos(i)[0]" :y="labelPos(i)[1]" :text-anchor="labelPos(i)[2]" font-size="12" fill="#39404b">{{ d }}</text>
+        <text v-for="(v, i) in values" :key="'vl-' + i" :x="valuePos(i)[0]" :y="valuePos(i)[1]" :text-anchor="valuePos(i)[2]" font-size="10.5" fill="#2f74e8">{{ percentText(v) }}</text>
       </g>
     </svg>
     <div class="radar-legend">

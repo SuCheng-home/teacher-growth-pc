@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">DATA QUALITY</div>
         <h1>数据质量看板</h1>
       </div>
     </div>

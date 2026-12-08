@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">STANDARD MANAGEMENT</div>
         <h1>标准管理</h1>
       </div>
       <div class="bar">
@@ -22,7 +21,7 @@
       </div>
       <div class="tbl-wrap">
         <el-table v-loading="loading" :data="standardList" empty-text="暂无标准">
-          <el-table-column label="分类" width="110">
+          <el-table-column label="分类" width="120" show-overflow-tooltip>
             <template slot-scope="{ row }">
               <span class="src src-A">{{ row.categoryName }}</span>
             </template>

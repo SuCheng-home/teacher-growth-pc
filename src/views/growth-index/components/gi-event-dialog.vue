@@ -35,7 +35,7 @@
 <script>
 /* 大事件详情弹框：按 id 自拉 eventDetail（1.4），数据与生命周期组件内自持 */
 import { eventDetail } from '@/api/event';
-import { EVENT_STATUS_TEXT } from '@/constants/growth-index';
+import { EVENT_STATUS as EVENT_STATUS_TEXT } from '../home-data';
 
 export default {
   name: 'GiEventDialog',
@@ -51,7 +51,7 @@ export default {
     };
   },
   computed: {
-    /* 状态文案与样式类：与首页日历共用 EVENT_STATUS_TEXT 口径 */
+    /* 状态文案与样式类：与首页大事件列表共用 home-data EVENT_STATUS 口径 */
     statusText() {
       return this.statusPair[0];
     },
@@ -116,17 +116,17 @@ export default {
 
 <style lang="scss" scoped>
 ::v-deep .gi-event-dialog{border-radius:6px}
-::v-deep .gi-event-dialog .el-dialog__header{padding:14px 18px 12px;border-bottom:1px solid #eef1ed}
+::v-deep .gi-event-dialog .el-dialog__header{padding:14px 18px 12px;border-bottom:1px solid #edeef1}
 ::v-deep .gi-event-dialog .el-dialog__body{padding:14px 18px 18px}
-.ed-title{font-size:15px;font-weight:600;color:#2c3a33;line-height:1.5;padding-right:24px}
+.ed-title{font-size:15px;font-weight:600;color:#2b313b;line-height:1.5;padding-right:24px}
 .ed-body{min-height:120px}
-.ed-row{display:flex;gap:12px;font-size:12.5px;line-height:1.9;border-bottom:1px dashed #f0f3f0}
-.ed-row .ed-k{flex-shrink:0;width:64px;color:#8b9a8e}
-.ed-row .ed-v{flex:1;min-width:0;color:#3c4b42}
-.ed-st{flex-shrink:0;font-style:normal;font-size:11px;border-radius:3px;padding:1px 8px;background:#eef1ef;color:#9aa59c}
-.ed-st.doing{background:#e7f1ec;color:#2f7a68;font-weight:700}
+.ed-row{display:flex;gap:12px;font-size:12.5px;line-height:1.9;border-bottom:1px dashed #f0f1f3}
+.ed-row .ed-k{flex-shrink:0;width:64px;color:#8a919b}
+.ed-row .ed-v{flex:1;min-width:0;color:#3b424c}
+.ed-st{flex-shrink:0;font-style:normal;font-size:11px;border-radius:3px;padding:1px 8px;background:#eeeff1;color:#9a9ea5}
+.ed-st.doing{background:#e3eaf5;color:#2f74e8;font-weight:700}
 .ed-st.todo{background:#edf3f7;color:#7191b3}
-.ed-content{margin-top:12px;font-size:12.5px;line-height:1.8;color:#55635a;word-break:break-all;max-height:320px;overflow-y:auto}
+.ed-content{margin-top:12px;font-size:12.5px;line-height:1.8;color:#545a64;word-break:break-all;max-height:320px;overflow-y:auto}
 .ed-content ::v-deep img{max-width:100%}
-.ed-content ::v-deep .ed-none{color:#9aa59c}
+.ed-content ::v-deep .ed-none{color:#9a9ea5}
 </style>

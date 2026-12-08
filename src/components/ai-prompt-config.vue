@@ -186,11 +186,12 @@ export default {
       // TODO: 接入 AI 润色接口，异步拿到润色结果后回填并置为 polished
       aiGenerate({
         "output_format": "plain",
-        "save_conversation": false,
+        // "save_conversation": false,
         "stream": false,
         "system_prompt": polishPrompt,
         "tools": [],
-        "user_input": this.value
+        "user_input": this.value,
+        "biz": "教师发展评估"
       })
         .then(({ data }) => {
           this.polishStatus = 'polished';
@@ -238,7 +239,7 @@ export default {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px 13px;
-  background: #fcfdfc;
+  background: #fcfcfd;
 }
 .ai-prompt-config__fs-btn {
   border: 1px solid var(--line);

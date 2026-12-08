@@ -2,7 +2,9 @@ import Vue from 'vue';
 import Router from 'vue-router';
 import routes from './routes';
 import store from '../store';
-import { getToken, gotoLoginPage } from 'auth-layout-zw';
+import { getToken, gotoLoginPage, store as platformStore } from 'auth-layout-zw';
+
+import { getAuthEnvConfig } from '../config/auth-env';
 
 Vue.use(Router);
 
@@ -11,12 +13,14 @@ const router = new Router({
 });
 
 router.beforeEach(async (to, from, next) => {
-  // 临时注释：跳过登录校验，便于本地预览
-  // if (!getToken()) {
-  //   gotoLoginPage();
-  //   return
-  // }
-  // 未登录时指标接口会失败，捕获错误避免阻塞路由跳转
+  if (!getToken()) {
+    gotoLoginPage();
+    return;
+  }
+  if (to.meta.schoolReview && !(platformStore.getters.permissions || []).includes(getAuthEnvConfig().APP_ORIGIN + '-team')) {
+    next('/growth/index');
+    return;
+  }
   try {
     await store.dispatch('archives/initIndexList');
   } catch (err) {

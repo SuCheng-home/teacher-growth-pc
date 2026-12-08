@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">DIMENSION</div>
       <div class="dlg-title">{{ isEdit ? '编辑维度' : '新增维度' }}</div>
     </div>
     <p class="dlg-desc">维度是同辈对比报告中的一个分析板块，按排序号从小到大展示。</p>

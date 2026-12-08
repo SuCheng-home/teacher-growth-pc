@@ -4,7 +4,6 @@
     <!-- 页面抬头 -->
     <section class="page-heading">
       <div>
-        <div class="eyebrow">PEER BENCHMARK · 同辈对标</div>
         <h1>同辈对标<span>识别同辈条件，定位我在同辈中的位置</span></h1>
       </div>
     </section>
@@ -53,6 +52,7 @@
 <script>
 import { getPeerCompareDataForTh } from '@/api/peer-setting';
 import { MIN_GROUP_SAMPLE_SIZE } from '@/constants/growth-peer';
+import { readPeerPercent } from '@/utils/peer-benchmark';
 import PeerConditionCard from './components/peer-condition-card.vue';
 import PeerRankModule from './components/peer-rank-module.vue';
 import PeerRadarModule from './components/peer-radar-module.vue';
@@ -85,7 +85,7 @@ export default {
   },
   computed: {
     // 将后端统计结果 peerCompareResult 归一为各分析模块统一消费的 result 结构：
-    // rank 为综合分位（前 X%）、values 为各维度分位比例（雷达图数据源）、强/弱项与维度明细透传
+    // exceededPercent 和各维度 ratio 均表示超过同组教师的百分比。
     peerResult() {
       const data = this.peerCompareResult;
       if (!data) {
@@ -93,7 +93,7 @@ export default {
           degrade: true,
           groupLabel: this.groupLabel,
           size: 0,
-          rank: null,
+          exceededPercent: null,
           values: [],
           dimensions: [],
           strongDimensions: [],
@@ -105,9 +105,11 @@ export default {
         degrade: false,
         groupLabel: this.groupLabel,
         size: data.peerNum || 0,
-        // totalRatio 为「超过组内 X%」（自底向上分位），前 X% = 100 - totalRatio
-        rank: 100 - (data.totalRatio || 0),
-        values: dimensions.map(item => (item.ratio || 0) / 100),
+        exceededPercent: readPeerPercent(data.totalRatio),
+        values: dimensions.map(item => {
+          const percent = readPeerPercent(item.ratio);
+          return percent == null ? null : percent / 100;
+        }),
         dimensions,
         strongDimensions: data.strongDimensions || [],
         weakDimensions: data.weakDimensions || []

@@ -1,275 +1,173 @@
 <template>
-  <div class="pane" id="pane-rpt">
-    <div v-if="!structure" class="stub-hint">暂无分析数据</div>
-    <template v-else>
-      <!-- 报告生成入口 -->
-      <div class="rpt-cta">
-        <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h2v4H9zM15 11v7"/></svg></span>
-        <div class="rt2">
-          <b>生成「{{ goalName }}」分析报告</b>
-          <p>汇总本次资格判定、逐项得分、数据来源与主要缺口，生成可打印 / 可导出的报告，供本人与学校核对。</p>
-        </div>
-        <button
-          class="gen-btn"
-          type="button"
-          :disabled="!canRpt || generating"
-          :style="(!canRpt || generating) ? { opacity: 0.55, cursor: 'not-allowed' } : null"
-          @click="onGenerate"
-        >{{ generating ? '生成中…' : (canRpt ? (report ? '重新生成报告' : '生成分析报告') : '暂不生成') }}</button>
-      </div>
-      <!-- 报告内联展示区：生成即冻结快照，不走弹框 -->
-      <div ref="host" class="rpt-host">
-        <div v-if="report" class="rpt-bar" :class="{ stale: report.expired }">
-          <span class="rb-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 7"/></svg>报告已生成</span>
-          <span class="rb-t">生成于 {{ report.at }} · 依据档案 {{ report.pull }}{{ report.expired ? ' · 生成后档案又有变化，建议重新生成' : '' }}</span>
-          <span class="rb-btns">
-            <button class="rb-re" type="button" @click="onGenerate">重新生成</button>
-            <button class="rb-print" type="button" @click="onPrint">打印 / 导出</button>
-          </span>
-        </div>
-        <!-- 报告正文：接口回传结构化数据（非 HTML 片段），按原型四段结构由模板绘制 -->
-        <div v-if="report" class="rpt">
-          <div class="rpt-hd">
-            <b>{{ rc.goalName || goalName }} · 资格预审与材料分分析报告</b>
-            <div class="rpt-sub">
-              {{ rc.teacherName || '—' }}<br>
-              目标：{{ rc.goalName || goalName }}　|　对应标准：{{ rc.standardName || '—' }}<br>
-              档案数据时点：{{ report.pull || '—' }}　|　报告生成于：{{ report.at }}
-            </div>
+  <article id="pane-rpt" class="pane vw-report" aria-labelledby="vw-report-title">
+    <header class="vw-report-cover">
+      <div class="vw-report-title-row">
+        <div class="vw-report-title">
+          <i class="el-icon-document" aria-hidden="true" />
+          <div>
+            <p v-if="content.goalName || goalName" class="vw-report-goal">{{ content.goalName || goalName }}</p>
+            <h2 id="vw-report-title">个人材料核对报告</h2>
           </div>
-          <h4>一、材料分结论</h4>
-          <!-- 结论 4（暂不具备申报资格）不出材料分，只如实说明 -->
-          <p v-if="noScore">当前资格结论为「{{ rc.conclusionLabel || '暂不具备申报资格' }}」，本报告不输出材料分。</p>
-          <p v-else>系统材料分 <b>{{ scoreText }}</b>{{ excludeNote }}。{{ changeNote }}</p>
-          <template v-if="!noScore">
-            <h4>二、逐项得分与数据来源</h4>
-            <table>
-              <thead><tr><th>评分项</th><th>满分</th><th>材料分</th><th>数据来源</th></tr></thead>
-              <tbody>
-                <tr v-for="(it, i) in itemRows" :key="i">
-                  <td class="c1">{{ it.name }}</td>
-                  <td>{{ it.full }}</td>
-                  <td><b>{{ it.score }}</b></td>
-                  <td>{{ it.source }}</td>
-                </tr>
-                <tr v-if="!itemRows.length"><td class="c1" colspan="4">本次分析暂无评分项明细。</td></tr>
-              </tbody>
-            </table>
-          </template>
-          <template v-if="excludedRows.length">
-            <h4>被剔除的评分项</h4>
-            <table>
-              <thead><tr><th>评分项</th><th>原分值</th><th>剔除理由</th></tr></thead>
-              <tbody>
-                <tr v-for="(it, i) in excludedRows" :key="i">
-                  <td class="c1">{{ it.name }}</td>
-                  <td>{{ it.score }}</td>
-                  <td>{{ it.reason }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </template>
-          <template v-if="editedRows.length">
-            <h4>本人修改的项</h4>
-            <table>
-              <thead><tr><th>评分项</th><th>改动</th><th>理由</th></tr></thead>
-              <tbody>
-                <tr v-for="(it, i) in editedRows" :key="i">
-                  <td class="c1">{{ it.name }}</td>
-                  <td>{{ it.change }}</td>
-                  <td>{{ it.reason }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </template>
-          <h4>三、主要缺口与下一步</h4>
-          <ol style="margin:0;padding-left:20px">
-            <li v-for="(g, i) in gapRows" :key="i"><b>{{ g.itemName }}</b>：{{ g.gap }} 分 —— {{ g.suggestion }}</li>
-            <li v-for="(p, i) in fixRows" :key="'f' + i">{{ p }}</li>
-            <li v-if="!gapRows.length && !fixRows.length">各评分项均已达标。</li>
-          </ol>
-          <div class="disclaimer"><b>免责说明</b>：本报告由系统按标准细则自动计分生成，仅供参考，不构成任何评审结论；资格判定由规则引擎逐条执行，非 AI 推断。最终以标准文件原文、档案原始记录与学校评审结论为准。如发现判定与档案不符，请先在电子档案袋修正数据，再回到本页点「重新拉取并分析」。</div>
+        </div>
+        <div class="vw-report-actions">
+          <button v-if="canGenerate" type="button" class="vw-button" :class="{ 'vw-primary': !report }"
+            :disabled="working || fetching" @click="generate">
+            <i :class="working ? 'el-icon-loading' : 'el-icon-refresh'" aria-hidden="true" />
+            {{ working ? '正在生成…' : report ? '重新生成' : '生成核对报告' }}
+          </button>
+          <button v-if="report" type="button" class="vw-button vw-primary" @click="printReport">
+            <i class="el-icon-printer" aria-hidden="true" />打印报告
+          </button>
         </div>
       </div>
-      <!-- 系统说明 -->
-      <div class="ai-read" style="margin-bottom:0;margin-top:14px">
-        <b class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h2v4H9zM15 11v7"/></svg>AI 分析小结</b>{{ aiSummary || '本次分析暂无小结。' }}
-        <div style="font-size:11px;color:var(--muted);margin-top:8px">来源：规则引擎判定结果 + 档案材料统计（数据拉取于 {{ pullTime }}）· AI 仅解释不裁决{{ report ? ' · 报告生成于 ' + report.at : '' }}</div>
-      </div>
-    </template>
-  </div>
-</template>
+      <template v-if="report">
+        <dl v-if="content.teacherName || content.standardName" class="vw-report-context">
+          <template v-if="content.teacherName"><dt>教师</dt><dd>{{ content.teacherName }}</dd></template>
+          <template v-if="content.standardName"><dt>依据标准</dt><dd>{{ content.standardName }}</dd></template>
+        </dl>
+        <div v-if="report.generateTime || snapshotTime" class="vw-report-dates">
+          <span v-if="snapshotTime">档案时点 <time>{{ snapshotTime }}</time></span>
+          <span v-if="report.generateTime">生成时间 <time>{{ report.generateTime }}</time></span>
+        </div>
+      </template>
+    </header>
 
+    <p v-if="error" class="vw-report-message" role="alert">
+      {{ error }} <button type="button" class="vw-link" @click="load">重新读取</button>
+    </p>
+    <p v-if="fetching" class="vw-report-message" role="status">正在读取报告…</p>
+    <p v-else-if="!report && !error" class="vw-report-message" role="status">
+      {{ reportStatus }}
+    </p>
+    <template v-if="report">
+      <p v-if="snapshotConclusion" class="vw-report-message">评估结论 <strong>{{ snapshotConclusion }}</strong></p>
+      <p v-if="expired" class="vw-report-stale" role="status">
+        <i class="el-icon-warning-outline" aria-hidden="true" />档案或确认结果已更新，本报告保留生成时的数据。
+      </p>
+      <div class="vw-report-grid">
+        <section v-if="showScores && (items.length || content.scoreTotal != null || content.scoreExcludeNote)"
+          class="vw-report-card vw-report-scores" aria-labelledby="vw-score-title">
+          <h3 id="vw-score-title"><i class="el-icon-data-analysis" aria-hidden="true" />材料评分明细</h3>
+          <dl v-if="content.scoreTotal != null || items.length" class="vw-report-metrics">
+            <div v-if="content.scoreTotal != null">
+              <dt>材料参考分</dt>
+              <dd>{{ content.scoreTotal }}<small v-if="content.scoreFull != null"> / {{ content.scoreFull }}</small><small> 分</small></dd>
+            </div>
+            <div v-if="items.length"><dt>已有参考分</dt><dd>{{ scoredCount }}<small> 项</small></dd></div>
+            <div v-if="items.length > scoredCount" class="vw-pending-metric"><dt>待核分</dt><dd>{{ items.length - scoredCount }}<small> 项</small></dd></div>
+          </dl>
+          <table v-if="items.length" aria-labelledby="vw-score-title">
+            <thead><tr><th scope="col">评分项</th><th scope="col">参考分</th><th v-if="hasSources" scope="col">数据来源</th></tr></thead>
+            <tbody>
+              <tr v-for="(item,i) in items" :key="i">
+                <th scope="row">{{ item.name }}</th>
+                <td>
+                  <strong v-if="item.score != null" class="vw-report-score">{{ item.score }}</strong>
+                  <span v-else class="vw-report-pending">待核分</span>
+                  <span v-if="item.full != null" class="vw-report-max"> / {{ item.full }}</span>
+                </td>
+                <td v-if="hasSources" class="vw-report-source">{{ item.source }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="content.scoreExcludeNote" class="vw-report-scope"><strong>计分说明</strong>{{ content.scoreExcludeNote }}</p>
+        </section>
+
+        <div v-if="gaps.length || steps.length" class="vw-report-next">
+          <section v-if="gaps.length" class="vw-report-card vw-report-gaps" aria-labelledby="vw-gaps-title">
+            <h3 id="vw-gaps-title"><i class="el-icon-aim" aria-hidden="true" />材料差距</h3>
+            <ul>
+              <li v-for="(g,i) in gaps" :key="i">
+                <div><strong>{{ g.itemName }}</strong><span v-if="showScores && g.gap != null">距满分 {{ Math.abs(g.gap) }} 分</span></div>
+                <p v-if="g.suggestion && g.suggestion !== '—'">{{ g.suggestion }}</p>
+              </li>
+            </ul>
+          </section>
+          <section v-if="steps.length" class="vw-report-card vw-report-steps" aria-labelledby="vw-steps-title">
+            <h3 id="vw-steps-title"><i class="el-icon-tickets" aria-hidden="true" />准备清单</h3>
+            <ol><li v-for="(step,i) in steps" :key="i">{{ step }}</li></ol>
+          </section>
+        </div>
+      </div>
+      <section v-if="changes.length" class="vw-report-card vw-report-changes" aria-labelledby="vw-changes-title">
+        <h3 id="vw-changes-title"><i class="el-icon-edit-outline" aria-hidden="true" />调整记录</h3>
+        <ul><li v-for="(s,i) in changes" :key="i">{{ s }}</li></ul>
+      </section>
+      <p class="vw-report-footnote"><i class="el-icon-info" aria-hidden="true" />本报告由 AI 辅助整理，供个人核对材料。资格认定、复核分及评选结果以当期正式文件和评审组织审核为准。</p>
+    </template>
+  </article>
+</template>
 <script>
 import { visionReportGenerate, visionReportLatest } from '@/api/vision';
-import { fmtTime } from '@/utils/format';
-
+import { asObject, conclusionLabel, list, stepsOf, textValue } from '../vision-data';
 export default {
-  name: 'PaneRpt',
-  props: {
-    /* 分析结果全量结构（来源 8.7 analysisStructure）：结论 conclusion 与 AI 小结 summary 均取自顶层 */
-    structure: { type: Object, default: null },
-    /* 目标名称（非分析数据，由容器按当前愿景下传） */
-    goalName: { type: String, default: '' },
-    pullTime: { type: String, default: '' },
-    /* 当前愿景记录 id（AiVisionTeacherGoal.id）：报告生成接口入参，并按此 key 缓存各目标报告 */
-    goalKey: { type: [String, Number], default: '' }
-  },
-  data() {
-    return {
-      /* 报告快照缓存（记录 id → { data 报告结构化数据, at, pull, expired }），本次会话内自持 */
-      reportsMap: {},
-      /* 报告生成中标记，防重复点击 */
-      generating: false
-    };
-  },
+  props: { goalKey: [String, Number], goalName: String, structure: Object, detail: Object, busy: Boolean },
+  data() { return { report: null, content: {}, working: false, fetching: false, error: '', version: 0 }; },
   computed: {
-    /* 已达成结论不出报告，其余只要有成功分析记录即可生成 */
-    canRpt() {
-      return !!this.structure && Number(this.structure.conclusion) !== 1;
+    conclusion() { return this.structure?.conclusion ?? this.detail?.conclusion; },
+    canGenerate() { return !this.busy && !!this.structure && Number(this.conclusion) !== 1; },
+    reportStatus() {
+      if (this.working) return '正在汇总本次材料…';
+      if (Number(this.conclusion) === 1) return '该目标已达成，无需生成核对报告。';
+      return '此愿景尚无核对报告。';
     },
-    /* AI 分析小结：取结构顶层 summary */
-    aiSummary() {
-      return (this.structure && this.structure.summary) || '';
+    snapshotTime() { return this.report?.pullTime || this.content.pullTime; },
+    snapshotConclusion() { return textValue(this.content.conclusionLabel) || conclusionLabel(this.content.conclusion); },
+    expired() { return this.report?.expired === true || Number(this.report?.expired) === 1; },
+    showScores() { return Number(this.content.conclusion) !== 4; },
+    items() {
+      return list(this.content.itemDetails)
+        .filter(i => i && i.itemName && Number(i.isSum) !== 1)
+        .map(i => ({
+          name: i.itemName,
+          score: textValue(i.validScore) || textValue(i.score) || null,
+          full: textValue(i.fullScore) || null,
+          source: textValue(i.dataSource)
+        }));
     },
-    /* 当前目标已生成的报告快照 */
-    report() {
-      return this.reportsMap[this.goalKey] || null;
-    },
-    /* 报告正文数据（接口 reportContent 结构化对象） */
-    rc() {
-      return (this.report && this.report.data) || {};
-    },
-    /* 结论 4（暂不具备申报资格）：后端不出材料分，报告隐藏分数与逐项得分段 */
-    noScore() {
-      return Number(this.rc.conclusion) === 4;
-    },
-    /* 材料分结论：总分 / 满分（满分为空只报总分） */
-    scoreText() {
-      const full = this.rc.scoreFull;
-      return full ? `${this.rc.scoreTotal} / ${full}` : `${this.rc.scoreTotal}`;
-    },
-    /* 不含人工评审等口径备注（后端 scoreExcludeNote，空则不展示） */
-    excludeNote() {
-      return this.rc.scoreExcludeNote ? `（${this.rc.scoreExcludeNote}）` : '';
-    },
-    /* 改动留痕说明：与原型报告口径一致 */
-    changeNote() {
-      const ed = (this.rc.editedItems || []).length;
-      const del = (this.rc.excludedItems || []).length;
-      return (ed || del) ? `已按本人改动重算：改动 ${ed} 项、剔除 ${del} 项。` : '本页未做任何改动。';
-    },
-    /* 逐项得分行（9.3 itemDetails）：材料分取有效得分 validScore（修改分优先），回落 AI 得分 */
-    itemRows() {
-      return (this.rc.itemDetails || []).map((it) => ({
-        name: it.itemName || '—',
-        full: it.fullScore != null ? it.fullScore : '原文未设',
-        score: it.validScore != null ? it.validScore : (it.score != null ? it.score : '—'),
-        source: it.dataSource || '—'
-      }));
-    },
-    /* 被剔除的评分项留痕（9.3 excludedItems）：原分值 = AI 原得分 score */
-    excludedRows() {
-      return (this.rc.excludedItems || []).map((it) => ({
-        name: it.itemName || '—',
-        score: it.score != null ? it.score : '—',
-        reason: it.reason || '—'
-      }));
-    },
-    /* 本人修改的项留痕（9.3 editedItems）：改动描述 取值→overrideValue / 分值→overrideScore */
-    editedRows() {
-      return (this.rc.editedItems || []).map((it) => ({
-        name: it.itemName || '—',
-        change: ((it.overrideValue ? '取值→' + it.overrideValue : '') + (it.overrideScore != null && it.overrideScore !== '' ? '分值→' + it.overrideScore : '')) || '—',
-        reason: it.reason || '—'
-      }));
-    },
-    /* 主要缺口（9.3 gaps）：[评分项：分差（负数） —— 建议]，后端已按缺口大小排序 */
-    gapRows() {
-      return (this.rc.gaps || []).map((g) => ({
-        itemName: g.itemName || '—',
-        gap: g.gap != null ? g.gap : '—',
-        suggestion: g.suggestion || ''
-      }));
-    },
-    /* 下一步：无量化缺口条目时回落补齐路径文案 */
-    fixRows() {
-      return this.gapRows.length ? [] : (this.rc.fixPath || []).filter(Boolean);
+    scoredCount() { return this.items.filter(item => item.score != null).length; },
+    hasSources() { return this.items.some(item => item.source); },
+    steps() { return stepsOf(this.content.fixPath); },
+    gaps() { return list(this.content.gaps).filter(g => g && g.itemName); },
+    changes() {
+      return [
+        ...list(this.content.editedItems).filter(i => i && i.itemName).map(i => [i.itemName, i.overrideValue, i.overrideScore != null ? '调整为 ' + i.overrideScore + ' 分' : '', i.reason].filter(Boolean).join(' · ')),
+        ...list(this.content.excludedItems).filter(i => i && i.itemName).map(i => [i.itemName, '已剔除', i.reason].filter(Boolean).join(' · '))
+      ];
     }
   },
-  watch: {
-    /* 切换愿景目标时回显该目标最新快照（immediate 覆盖首次挂载；已缓存目标不重复拉） */
-    goalKey: {
-      immediate: true,
-      handler() {
-        this.loadLatest();
-      }
-    }
-  },
+  mounted() { this.load(); },
+  beforeDestroy() { this.version++; },
   methods: {
-    /* 生成报告（9.1）：接口同步调用 AI，回写当前 goalKey 的报告快照；轻提示由容器 mini-toast 展示 */
-    onGenerate() {
-      if (!this.canRpt || this.generating || !this.goalKey) return;
-      this.generating = true;
-      visionReportGenerate(this.goalKey).then(res => {
-        const r = (res && res.data) || null;
-        const content = this.parseReportContent(r && r.reportContent);
-        if (!content) {
-          this.$emit('toast', '报告生成失败，请稍后重试');
-          return;
-        }
-        this.$set(this.reportsMap, this.goalKey, {
-          data: content,
-          at: r.generateTime || fmtTime(new Date()),
-          pull: r.pullTime || this.pullTime,
-          expired: false
-        });
-        this.$emit('toast', '已生成分析报告，可打印 / 导出');
-        this.$nextTick(() => {
-          if (this.$refs.host) this.$refs.host.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }).catch(() => {
-        /* 接口异常由请求拦截器统一提示 */
-      }).then(() => {
-        this.generating = false;
-      });
+    load() { return this.read(false); },
+    generate() {
+      if (this.canGenerate) return this.read(true);
     },
-    /* 报告正文容错解析：正常为结构化对象；历史 HTML 快照解析失败返回 null，由调用方兜底 */
-    parseReportContent(raw) {
-      if (!raw) return null;
-      if (typeof raw === 'string') {
-        try {
-          return JSON.parse(raw) || null;
-        } catch (e) {
-          return null;
+    async read(generate) {
+      if (!this.goalKey || this.working || this.fetching) return;
+      const seq = ++this.version;
+      this.error = '';
+      this.working = generate;
+      this.fetching = !generate;
+      try {
+        const { data } = await (generate ? visionReportGenerate : visionReportLatest)(this.goalKey);
+        if (seq !== this.version) return;
+        const content = asObject(data?.reportContent);
+        if (content && Object.keys(content).length) {
+          this.report = data;
+          this.content = content;
+        } else {
+          if (generate) throw new Error('报告正文为空');
+          this.report = null;
+          this.content = {};
         }
+      } catch {
+        if (seq === this.version) this.error = generate ? '生成失败，可重新生成。' : '无法读取报告快照，可重新读取或生成。';
+      } finally {
+        if (seq === this.version) this.working = this.fetching = false;
       }
-      return typeof raw === 'object' ? raw : null;
     },
-    /* 初始化回显（9.2）：按当前愿景查最新快照；历史 HTML 快照解析为空时不回显，重新生成后即为结构化报告 */
-    loadLatest() {
-      if (!this.goalKey || this.reportsMap[this.goalKey]) return;
-      visionReportLatest(this.goalKey).then(res => {
-        const r = (res && res.data) || null;
-        if (!r) return;
-        const content = this.parseReportContent(r.reportContent);
-        if (!content || !Object.keys(content).length) return;
-        this.$set(this.reportsMap, this.goalKey, {
-          data: content,
-          at: r.generateTime || '',
-          pull: r.pullTime || content.pullTime || this.pullTime,
-          expired: !!r.expired
-        });
-      }).catch(() => {
-        /* 无快照/接口异常静默：不影响页签正常展示与手动生成 */
-      });
-    },
-    /* 打印 / 导出：直接调用浏览器打印，靠 @media print 只出报告本体 */
-    onPrint() {
-      const node = this.$refs.host && this.$refs.host.querySelector('.rpt');
-      if (!node) return;
-      window.print();
-    }
+    printReport() { window.print(); }
   }
 };
 </script>

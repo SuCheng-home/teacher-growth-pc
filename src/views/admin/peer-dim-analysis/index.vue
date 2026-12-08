@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">PEER COMPARE · DIMENSION CONFIG</div>
         <h1>维度分析设置<span>配置对比维度、维度选项与评分等级三级数据</span></h1>
       </div>
     </div>

@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">AI AUDIT &amp; USAGE</div>
         <h1>对话审计与用量</h1>
       </div>
       <div class="bar">

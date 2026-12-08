@@ -5,8 +5,8 @@
 
 // 业务对话场景 code：创建会话时固定，组件 scene prop 由此取值
 export const AI_CHAT_SCENE = {
-  // 教师数据问答（默认场景）
-  TEACHER_DATA: 'teacher_data'
+  // 教师发展问数（分析库）
+  TEACHER_DATA: 'teacher_dw'
 };
 
 // Run 执行状态：最后三种为终态
@@ -33,22 +33,6 @@ export const MESSAGE_STATUS = {
   COMPLETED: 'completed',
   FAILED: 'failed',
   CANCELLED: 'cancelled'
-};
-
-// SSE 事件类型（会话级跨任务事件流）：
-// run_created 新 Run 创建；message_* 消息投递状态；queue_updated 待发送队列快照；
-// text_delta 草稿、result 权威结果、done 仅结束对应 Run、error 含队列级错误
-export const EVENT_TYPES = {
-  RUN_CREATED: 'run_created',
-  MESSAGE_ASSIGNED: 'message_assigned',
-  MESSAGE_APPLIED: 'message_applied',
-  MESSAGE_WITHDRAWN: 'message_withdrawn',
-  QUEUE_UPDATED: 'queue_updated',
-  CONTROL_UPDATED: 'control_updated',
-  TEXT_DELTA: 'text_delta',
-  RESULT: 'result',
-  DONE: 'done',
-  ERROR: 'error'
 };
 
 // 反馈评价：点赞、点踩、取消

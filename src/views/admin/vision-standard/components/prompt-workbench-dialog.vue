@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">AI WORKBENCH</div>
       <div class="dlg-title">AI 提示词工作台</div>
       <p class="dlg-desc">{{ subtitle }}</p>
     </div>
@@ -245,11 +244,11 @@ export default {
       aiGenerate({
         "files": files,
         "output_format": "json",
-        "save_conversation": false,
         "stream": false,
         "system_prompt": analysisFilePrevPrompt,
         "tools": [],
-        "user_input": this.form.standardCompareFilePrompt
+        "user_input": this.form.standardCompareFilePrompt,
+        "biz": "教师发展评估"
       })
         .then(({ data }) => {
           this.parseResult = data.output;

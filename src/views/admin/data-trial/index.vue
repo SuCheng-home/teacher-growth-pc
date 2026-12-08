@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">TRIAL RUN</div>
         <h1>试算与校验</h1>
       </div>
       <div class="bar">

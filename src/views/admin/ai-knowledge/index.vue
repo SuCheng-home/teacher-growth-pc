@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">AI KNOWLEDGE BASE</div>
         <h1>知识库文件</h1>
       </div>
       <div class="bar">

@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">GOAL</div>
       <div class="dlg-title">{{ isEdit ? '编辑目标' : '添加目标' }}</div>
     </div>
     <p class="dlg-desc">目标＝教师端成长愿景里的一条可选愿景。排序值越小越靠前；前置条件从本分类已有目标中选择（可多选，表示「或」关系）。</p>

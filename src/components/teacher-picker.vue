@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">{{ eyebrow }}</div>
       <div class="dlg-title">{{ title }}</div>
     </div>
     <p v-if="desc" class="dlg-desc">{{ desc }}</p>
@@ -77,8 +76,6 @@ export default {
   name: 'TeacherPicker',
   props: {
     visible: { type: Boolean, default: false },
-    // 弹窗头部小标（英文 eyebrow），与后台其他弹窗风格保持一致
-    eyebrow: { type: String, default: 'TEACHER PICKER' },
     title: { type: String, default: '选人' },
     // 弹窗说明文案，传空字符串则不展示
     desc: { type: String, default: '从学校教师中选择一位，选中结果会回传给调用方处理。' },
@@ -204,7 +201,7 @@ export default {
   border-bottom: 0;
 }
 .tpk-li:hover {
-  background: #f5f9f6;
+  background: #f4f6fa;
 }
 .tpk-li.sel {
   background: var(--hi-bg);
@@ -213,7 +210,7 @@ export default {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1.5px solid #c6d2cb;
+  border: 1.5px solid #c6cad2;
   flex-shrink: 0;
   position: relative;
 }
@@ -241,7 +238,7 @@ export default {
 }
 .tpk-li .tpk-avatar {
   flex-shrink: 0;
-  background: linear-gradient(135deg, #2f7a68, #245f51);
+  background: linear-gradient(135deg, #2f74e8, #1d6ae5);
   color: #fff;
 }
 .tpk-li .mtail {

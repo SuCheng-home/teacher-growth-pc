@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">SCORE TIERS</div>
         <h1>分数段类型设置</h1>
       </div>
       <div class="bar">
@@ -222,7 +221,7 @@ export default {
 .st-ops .op-enable,
 .st-ops .op-edit {
   color: var(--green);
-  border-color: #cfe0d6;
+  border-color: #c9d4e6;
 }
 
 .st-ops .op-enable:hover,

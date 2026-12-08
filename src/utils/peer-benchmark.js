@@ -15,6 +15,21 @@ const COUNTED_FIELD_KEYS = ['headteacher', 'tenure', 'age', 'gender', 'title', '
 // 组内中位基准线（雷达虚线圈，代表 50%）
 export const GROUP_MEDIAN_RATIO = 0.5;
 
+// 接口分位取值为 0～100，表示超过组内教师的百分比。
+export function readPeerPercent(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+  const percent = Number(value);
+  return Number.isFinite(percent) && percent >= 0 && percent <= 100 ? percent : null;
+}
+
+// 画像与首页按四舍五入后的分位差分组，距中位至少 3 个百分点才区分高低。
+export function peerPosition(ratio) {
+  const diff = Math.round(ratio - GROUP_MEDIAN_RATIO * 100);
+  if (diff >= 3) return 'up';
+  if (diff <= -3) return 'down';
+  return 'flat';
+}
+
 // 雷达图几何参数（与原型 viewBox 400×400 对齐）
 export const RADAR_CENTER_X = 200;
 export const RADAR_CENTER_Y = 206;
@@ -66,11 +81,11 @@ export function radarValuePolygonPoints(values) {
 /** 输出各维度数据点坐标与标签文本，供模板 v-for 声明式渲染（维度驱动：dimensionTitle 为轴名、ratio 为分位） */
 export function buildRadarModel(dimensions) {
   return (dimensions || []).map((dim, index) => {
-    const ratio = (dim.ratio || 0) / 100;
-    const vertex = radarPoint(index, ratio);
+    const percent = readPeerPercent(dim.ratio);
+    const vertex = radarPoint(index, (percent ?? 0) / 100);
     return {
       name: dim.dimensionTitle,
-      percentile: (100 - (dim.ratio || 0)).toFixed(1),
+      percentile: percent?.toFixed(1) ?? null,
       vertex: { x: +vertex[0].toFixed(1), y: +vertex[1].toFixed(1) },
       label: { x: DIMENSION_LABEL_POINTS[index][0], y: DIMENSION_LABEL_POINTS[index][1], anchor: DIMENSION_LABEL_POINTS[index][2] },
       valueLabel: { x: DIMENSION_VALUE_POINTS[index][0], y: DIMENSION_VALUE_POINTS[index][1], anchor: DIMENSION_VALUE_POINTS[index][2] }
@@ -85,8 +100,14 @@ export function buildPeerSummary(result) {
   }
   const strengths = (result.strongDimensions || []).join('、');
   const weaknesses = (result.weakDimensions || []).join('、');
-  const rank = result.rank == null ? '' : result.rank.toFixed(1);
-  return `在「${result.groupLabel}」组（共 ${result.size} 人）中，你位于前 ${rank}%。${strengths ? strengths + ' 强于组内多数' : ''}${weaknesses ? '；' + weaknesses + ' 弱于组内多数' : ''}。`;
+  const position = result.exceededPercent == null
+    ? '暂无综合对比结果'
+    : `你的综合发展表现超过同组 ${result.exceededPercent.toFixed(1)}% 的教师`;
+  const observations = [
+    strengths && strengths + ' 强于组内多数',
+    weaknesses && weaknesses + ' 弱于组内多数'
+  ].filter(Boolean);
+  return `「${result.groupLabel}」组共 ${result.size} 人。${position}。${observations.length ? observations.join('，') + '。' : ''}`;
 }
 
 /** 生成「组内标杆参考」文案：以个人较弱维度对应的组内最高奖项为标杆（topAwardName 为空则不展示）。 */

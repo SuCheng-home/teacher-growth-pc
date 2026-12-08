@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">STANDARD</div>
       <div class="dlg-title">{{ isEdit ? '编辑标准' : '新建标准' }}</div>
     </div>
     <p class="dlg-desc">标准＝某分类下某目标对应的评比细则文件。绑定后即可在下方 AI 工作台生成提示词。</p>

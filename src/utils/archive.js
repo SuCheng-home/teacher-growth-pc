@@ -73,25 +73,23 @@ export function computedFieldValue(field, val, emptyStr = '-') {
   if (val === '' || val === undefined || val === null) {
     return emptyStr
   }
-  const compVal = typeof val === 'boolean'
-    ? val
-    : (val || field.value)
+  const compVal = val
   const fieldType = field.type
   if (baseFieldTypes.includes(fieldType)) {
-    return compVal || emptyStr
+    return compVal
   } else if (hasOptionsField.includes(fieldType)) {
-    const options = field.options
-    if (!compVal || !compVal?.length) {
+    const options = field.options || []
+    if (Array.isArray(compVal) && !compVal.length) {
       return emptyStr
     }
     if (Array.isArray(compVal)) {
-      const str = options.filter(o => compVal.includes(o.key))
+      const keys = compVal.map(String)
+      const str = options.filter(o => keys.includes(String(o.key)))
         .map(o => o.value)
         .join('，')
       return str || emptyStr
     } else {
-      const str = options.find(o => compVal === o.key)?.value
-      return str || emptyStr
+      return options.find(o => String(compVal) === String(o.key))?.value ?? emptyStr
     }
   } else if (rangeDataFields.includes(fieldType)) {
     if (!compVal || !compVal.length) return emptyStr

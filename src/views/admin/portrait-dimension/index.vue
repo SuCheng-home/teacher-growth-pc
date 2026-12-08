@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">PORTRAIT DIMENSIONS</div>
         <h1>画像维度配置</h1>
       </div>
       <div class="bar">

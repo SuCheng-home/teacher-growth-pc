@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">FIELD BINDING</div>
       <div class="dlg-title">{{ dialogTitle }}</div>
     </div>
     <p class="dlg-desc">{{ dialogDesc }}</p>

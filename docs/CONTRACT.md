@@ -201,6 +201,8 @@ Events: `confirm(payload)` / `close`
 - 仅当某组件需要原始 CSS 中不存在的新样式时，才在该组件加极少量 `<style scoped>`
 - 理由：高保真移植 + 避免并行 agent 之间的样式切分冲突与失真
 - 这是对通用「scoped 样式」规范的一个有意例外
+- **例外**：成长首页样式独立在 `src/styles/home.scss`（`.gh-home` 命名空间、`.gh-` 前缀），由 `views/growth-index/index.vue` 引入，见 `docs/HOME_REDESIGN.md`
+- 主题色为 jsfz 学院蓝（`--primary` 等令牌在 `:root`）；历史变量名 `--green` / `--green-soft` 保留，值已改为蓝色
 
 ---
 
@@ -227,7 +229,7 @@ Events: `confirm(payload)` / `close`
 ## 10. 路由约定
 
 - Hash 模式（便于静态预览）
-- `'/'` → 重定向到 `'/growth/vision'`
+- `'/'` → 重定向到 `'/growth/index'`（成长首页，`meta.wide: true` 放开内容区宽度至 1560px）
 - `'/growth'` 使用 `growth-layout` 作为父路由
 - 子路由：`vision`（成长愿景，已实现）、`index`/`portrait`/`archive`/`peer`/`evaluation`/`track`/`mentoring`/`policy`（占位）
 - `router.afterEach` 设置 `document.title`
@@ -236,6 +238,6 @@ Events: `confirm(payload)` / `close`
 
 ## 11. Store 约定
 
-- 最小 Vuex：仅 `user` 模块存演示用户信息
+- 最小 Vuex：`user` 演示用户信息、`archives` 档案指标、`app` 布局壳状态（`sidebarCollapsed`，localStorage 键 `tg-sidebar-collapsed`）
 - 页面业务状态不放 store，放 `growth-vision` 容器 data
 - Getters: `userName`, `userRole`, `schoolName`

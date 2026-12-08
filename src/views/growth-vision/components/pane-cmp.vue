@@ -422,7 +422,7 @@ export default {
 }
 /* 复合分合计行：浅背景 + 加粗，区别于普通评分项 */
 .row-sum {
-  background: #f7f9f7;
+  background: #f7f8f9;
 }
 .row-sum td {
   font-weight: 600;
@@ -448,7 +448,7 @@ export default {
   white-space: normal;
 }
 .bb-rec th {
-  background: #f7f9f8;
+  background: #f7f8f9;
   color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
@@ -480,7 +480,7 @@ export default {
   height: 14px;
 }
 .g-judge.pass {
-  color: #2e9e5b;
+  color: #0f52bd;
 }
 .g-judge.pending {
   color: #d98a1f;

@@ -1,18 +1,16 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
-import user from './modules/user';
 import archives from './modules/archives';
+import app from './modules/app';
 
 
 Vue.use(Vuex);
 
 export default new Vuex.Store({
-  modules: { user, archives },
+  modules: { archives, app },
   getters: {
-    userName: state => state.user.info.name,
-    userRole: state => state.user.info.role,
-    schoolName: state => state.user.info.school,
     teacherIndexList: state => state.archives.teacherIndexList,
-    teacherIndexFieldList: state => state.archives.teacherIndexFieldList
+    teacherIndexFieldList: state => state.archives.teacherIndexFieldList,
+    sidebarCollapsed: state => state.app.sidebarCollapsed
   }
 });

@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">PROFILE INDEX BIND</div>
         <h1>画像指标绑定设置</h1>
       </div>
       <div class="bar">
@@ -12,7 +11,7 @@
 
     <div class="warn-note">
       <i data-lucide="info"></i>
-      <span>教师画像原型按本表配置动态取数：同一<b>绑定类型</b>可在不同<b>所属模块</b>分别配置（如「竞赛/获奖」在能力业绩与辐射引领各一条）；停用后画像端不再展示该槽位；<b>比较方式</b>决定取数口径（计数 / 最大值 / 去重计数 / 直取值·最新值），<b>时间轴字段</b>用于按年度/学期统计分组及取最新记录排序；select / mulSelect 字段存选项 key，展示时按选项范围转 value。配置按<b>当前登录学校</b>隔离。</span>
+      <span>教师画像按<b>槽位标识</b>展示已启用的绑定配置，同一槽位可配置多条。对象表单直接取值，数组表单按<b>比较方式</b>统计，取最新记录时使用配置的时间轴字段。配置按<b>当前登录学校</b>隔离。</span>
     </div>
 
     <bind-config-table

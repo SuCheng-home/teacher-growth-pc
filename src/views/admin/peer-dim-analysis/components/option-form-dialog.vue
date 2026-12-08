@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">DIMENSION OPTION</div>
       <div class="dlg-title">{{ dialogTitle }}</div>
     </div>
     <p class="dlg-desc">所属维度：{{ dimensionTitle }}；按 ①~④ 四步配置该选项的取数口径与评分。</p>

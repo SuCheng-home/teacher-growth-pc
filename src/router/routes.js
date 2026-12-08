@@ -30,6 +30,13 @@ const routes = [
     redirect: '/growth/index'
   },
   {
+    path: '/growth/buddy/:question?',
+    name: 'growthBuddy',
+    component: () => import('@/views/growth-buddy/index.vue'),
+    props: route => ({ question: route.params.question || '' }),
+    meta: { title: '教师成长Buddy' }
+  },
+  {
     path: '/growth',
     component: GrowthLayout,
     redirect: '/growth/index',
@@ -38,7 +45,7 @@ const routes = [
         path: 'index',
         name: 'growthIndex',
         component: GrowthIndex,
-        meta: { title: '成长首页' }
+        meta: { title: '成长首页', wide: true }
       },
       {
         path: 'portrait',
@@ -67,8 +74,8 @@ const routes = [
       {
         path: 'evaluation',
         name: 'growthEvaluation',
-        component: Placeholder,
-        meta: { title: '校级评选' }
+        component: () => import('@/views/school-review/index.vue'),
+        meta: { title: '校级评选', wide: true, schoolReview: true }
       }
     ]
   },
@@ -78,6 +85,24 @@ const routes = [
     redirect: '/admin/vision/category',
     meta: { workspace: 'admin' },
     children: [
+      // 学校队伍分析
+      {
+        path: 'team/peer',
+        name: 'adminTeamPeer',
+        component: AdminTeamPeerAnalysis,
+        meta: { title: '同辈对标' }
+      },
+      {
+        path: 'team/overview',
+        redirect: '/admin/team/analysis'
+      },
+      {
+        path: 'team/analysis',
+        name: 'adminTeamOverview',
+        component: Placeholder,
+        meta: { title: '队伍全景' }
+      },
+      // 系统设置
       // 成长愿景设置
       {
         path: 'vision/category',
@@ -128,19 +153,6 @@ const routes = [
         name: 'adminPeerDimAnalysis',
         component: AdminPeerDimAnalysis,
         meta: { title: '维度分析设置' }
-      },
-      // 队伍分析（全校）
-      {
-        path: 'team/overview',
-        name: 'adminTeamOverview',
-        component: Placeholder,
-        meta: { title: '队伍全景' }
-      },
-      {
-        path: 'team/peer',
-        name: 'adminTeamPeer',
-        component: AdminTeamPeerAnalysis,
-        meta: { title: '同辈对标' }
       },
       // 数据与校验
       {

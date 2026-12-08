@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">VISION CATEGORY</div>
         <h1>愿景分类管理</h1>
       </div>
       <div class="bar">

@@ -13,9 +13,9 @@ const DEFAULT_CONFIG = {
   timeout: 60000,
   // 主题色：注入组件内部 CSS 变量，不继承宿主全局样式
   theme: {
-    primary: '#2f7a68',
-    primaryDark: '#245f51',
-    primarySoft: '#f4f9f6'
+    primary: '#2f74e8',
+    primaryDark: '#1d6ae5',
+    primarySoft: '#f2f6fb'
   },
   // 取用户令牌：返回裸 token 或带 Bearer 前缀的字符串，由宿主提供
   getToken: null

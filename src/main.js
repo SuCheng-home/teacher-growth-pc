@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import ElementUI from 'element-ui';
-// Element UI 主题：主色整体覆盖为品牌绿（见 styles/element-variables.scss）
+// Element UI 主题：主色整体覆盖为品牌蓝（见 styles/element-variables.scss）
 import '@/styles/element-variables.scss';
 import '@/styles/global.scss';
 import 'auth-layout-components/dist/index/style.css'
@@ -27,13 +27,11 @@ registryEnvVariables(getAuthEnvConfig());
 Vue.use(AiChat, {
   caller: getAuthEnvConfig().ENV_CONFIG_X_CALLER,
   getToken,
-  theme: { primary: '#2f7a68', primaryDark: '#245f51' }
+  theme: { primary: '#1d6ae5', primaryDark: '#0f3f9e' }
 });
 
 // 挂载应用：先接入 auth-layout-zw 路由守卫，再实例化根组件
 function bootstrap() {
-  // 临时注释：跳过 auth-layout-zw 路由守卫，便于本地预览
-  // routerHandler(router);
   new Vue({
     router,
     store,
@@ -43,9 +41,13 @@ function bootstrap() {
   setupLucideAutoRender();
 }
 
-// 完整启用鉴权：initApp 成功后再挂载应用，失败则输出带应用前缀的错误日志
-// 临时注释：跳过 initApp 登录初始化，直接挂载应用以便本地预览
-// initApp()
-//   .then(bootstrap)
-//   .catch(err => console.error('[teacher-growth-pc] initApp failed:', err));
-bootstrap();
+initApp().then(() => {
+  routerHandler(router);
+  bootstrap();
+}).catch(err => {
+  console.error('[teacher-growth-pc] initApp failed:', err);
+  const root = document.getElementById('app');
+  if (root) {
+    root.textContent = '教师发展平台登录初始化失败，请从学校平台重新进入。';
+  }
+});

@@ -64,7 +64,7 @@ import { mean, dimensionAggregate, groupScoreRows } from '../analysis-helper';
 import TeamRadarChart from './team-radar-chart.vue';
 
 // 维度条形高于/低于本组整体平均分位时的填充色
-const FILL_ABOVE = '#3f8a72';
+const FILL_ABOVE = '#2556a4';
 const FILL_BELOW = '#c9a05a';
 // 雷达分位下限裁剪：0 分位仍保留可见的轴心距离
 const RADAR_MIN = 0.05;

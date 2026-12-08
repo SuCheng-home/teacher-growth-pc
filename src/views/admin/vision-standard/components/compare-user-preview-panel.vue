@@ -38,7 +38,6 @@
 
     <teacher-picker
       :visible="pickerVisible"
-      eyebrow="TEST USER"
       title="模拟测试用户 · 选人"
       desc="选一位教师作为模拟测试用户，按其真实档案预览评比结果。仅用于后台配置预览，不写入教师档案。"
       @close="pickerVisible = false"

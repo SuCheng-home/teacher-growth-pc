@@ -29,4 +29,4 @@ export const WIDE_GROUP_PERCENTILE = SELF_PERCENTILE_BASE.map(
 );
 
 // 综合分位降级阈值：组内人数少于该值时不输出分位
-export const MIN_GROUP_SAMPLE_SIZE = 5;
+export const MIN_GROUP_SAMPLE_SIZE = 2;

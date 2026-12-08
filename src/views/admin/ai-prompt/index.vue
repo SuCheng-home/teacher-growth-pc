@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">AI PROMPTS</div>
         <h1>提示词配置</h1>
       </div>
       <div class="bar">

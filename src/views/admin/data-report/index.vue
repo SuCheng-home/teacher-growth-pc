@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">REPORT SPEC</div>
         <h1>报告口径</h1>
       </div>
     </div>

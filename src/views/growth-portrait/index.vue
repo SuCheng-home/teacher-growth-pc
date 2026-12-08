@@ -10,9 +10,9 @@
         <!-- 报告头：标题 / 档案摘要 / 我的愿景胶囊 + 右侧数据来源与拉取时点 -->
         <div class="report-head">
           <div>
-            <div class="sec-eyebrow">{{ frame.eyebrow }}</div>
-            <h1>{{ teacherName }} · {{ frame.title }}</h1>
-            <div class="sub">{{ profile.reportSub }}</div>
+            <div v-if="frame.eyebrow" class="eyebrow">{{ frame.eyebrow }}</div>
+            <h1>{{ teacherName ? teacherName + ' · ' : '' }}{{ frame.title }}</h1>
+            <div v-if="profileSubtitle" class="sub">{{ profileSubtitle }}</div>
             <div class="head-goal">
               <span class="gl">我的愿景：</span>
               <template v-if="myGoals.length">
@@ -48,7 +48,9 @@
         <portrait-fresh-bar :pull-time="pullTime" :stale="stale" @refresh="handleRefresh" />
 
         <!-- ① 画像总览：球员卡形式的综合指数、荣誉徽章与六维属性条（置于报告首段） -->
-        <portrait-player-card v-show="frame.sections.card" :teacher-name="teacherName" :dim-stat="dimStat" />
+        <portrait-player-card v-show="frame.sections.card" :teacher-name="teacherName" :teacher-avatar="teacherAvatar"
+          :profile-slots="profileSlots" :dim-stat="dimStat" :stat-error="statError" :profile-error="profileError"
+          :loading="loading" @retry="loadPortraitData" />
 
         <!-- ⓪ 目标锚点：对照我的愿景看差哪几项、下一步做什么（缺口与步骤取自最近成功分析结果） -->
         <portrait-goal-anchor v-show="frame.sections.goal" :goals="myGoals" :structure="analysisStructure" />
@@ -73,7 +75,7 @@
 </template>
 
 <script>
-import { store as authStore } from 'auth-layout-zw';
+import { store as authStore, mixin } from 'auth-layout-zw';
 import { visionTeacherGoalMyList, visionAnalysisLatest, visionAnalysisStructure } from '@/api/vision';
 import { peerBindList, getPeerCompareDataForTh } from '@/api/peer-setting';
 import { getTeacherDataByCardId } from '@/api/archives';
@@ -82,7 +84,8 @@ import { profileShowSetGet } from '@/api/profile-show-set';
 import { computedTeacher, computedFieldValue, computedNumberRangeLabel } from '@/utils/archive';
 import { isNumberFieldType } from '@/constants/peer-setting';
 import { fmtTime } from '@/utils/format';
-import { PORTRAIT_REPORT_FRAME, PORTRAIT_TEACHER_PROFILE, parseBoldSegments } from '@/constants/growth-portrait';
+import { readPeerPercent } from '@/utils/peer-benchmark';
+import { PORTRAIT_REPORT_FRAME, parseBoldSegments } from '@/constants/growth-portrait';
 import { buildProfileSlots } from '@/constants/profile-index-bind';
 import PortraitFreshBar from './components/portrait-fresh-bar.vue';
 import PortraitGoalAnchor from './components/portrait-goal-anchor.vue';
@@ -111,7 +114,6 @@ export default {
     return {
       // 报告表述层：内置默认文案打底，读到本校「画像报告文案设置」后覆盖标题/英文眉题/头短句/免责
       frame: { ...PORTRAIT_REPORT_FRAME, sections: { ...PORTRAIT_REPORT_FRAME.sections } },
-      profile: PORTRAIT_TEACHER_PROFILE,
       // 我的愿景列表（真实接口 7.3 myList），决定报告头胶囊与目标锚点两态
       myGoals: [],
       // 最近一次成功分析记录 id 与分析详细结构（8.4 latest → 8.7 analysisStructure）：目标锚点 / AI 研判 / 下一步三段的唯一数据源
@@ -127,8 +129,8 @@ export default {
       profileData: null,
       // 教师档案（teacherData.teacher 经 computedTeacher 扁平化的字段全名 → 值）
       profileArchiveData: {},
-      // 画像槽位展示值（按 getProfile 的 bindList 口径算出，键为 slotCode）
-      profileSlots: {},
+      profileError: false,
+      statError: false,
       // 页面取数遮罩：进入页面与点「重新拉取并统计」期间统一置位
       loading: false,
       // 档案数据时点与「看的时候才统计」的基准愿景指纹：指纹变化即提示重新统计，不自动重算
@@ -137,9 +139,26 @@ export default {
     };
   },
   computed: {
-    // 教师姓名取自鉴权 store，报告头与球员卡共用
+    profileArchive() {
+      return { ...this.profileArchiveData, ...this.archiveData };
+    },
     teacherName() {
-      return authStore.getters.name || '';
+      const archive = this.profileArchive;
+      return archive.teacher_base_userName || archive.teacher_base_xm || authStore.getters.name || '';
+    },
+    teacherAvatar() {
+      return mixin.showImageComputed(this.profileArchive.teacher_base_headImage || authStore.getters.avatar);
+    },
+    profileSlots() {
+      return buildProfileSlots(this.profileData?.bindList, this.profileArchive);
+    },
+    profileSubtitle() {
+      const summaryTypes = [2, 3, 4, 5];
+      const values = Object.values(this.profileSlots).flat()
+        .filter(slot => summaryTypes.includes(Number(slot.bindType)))
+        .sort((left, right) => left.sortNo - right.sortNo)
+        .map(slot => slot.text);
+      return [...new Set(values)].join(' · ');
     },
     // 当前愿景指纹：以目标标准 id 集合标识「档案口径」是否变化
     currentFingerprint() {
@@ -162,12 +181,16 @@ export default {
     // 统一取数入口：先取报告文案与愿景（分析结构依赖愿景），再依次拉取分析结构、同辈分组与画像数据
     async loadPortraitData() {
       this.loading = true;
-      // 报告文案与愿景互不依赖，并行拉取以缩短首屏等待
-      await Promise.all([this.fetchReportFrame(), this.fetchMyGoals()]);
-      await this.fetchAnalysisStructure();
-      await this.loadPeerCompareGroups();
-      await this.fetchPersonalProfile();
-      this.loading = false;
+      try {
+        await Promise.all([
+          this.fetchReportFrame(),
+          this.fetchMyGoals().then(() => this.fetchAnalysisStructure()),
+          this.loadPeerCompareGroups(),
+          this.fetchPersonalProfile()
+        ]);
+      } finally {
+        this.loading = false;
+      }
     },
     /* ---------------- 报告文案取数：本校「画像报告文案设置」 ---------------- */
     // 未配置（data 为 null）或取数失败时沿用内置默认文案，只覆盖四个文案字段，段落开关仍取常量
@@ -188,34 +211,18 @@ export default {
       }
     },
     /* ---------------- 球员卡取数：档案信息与六维统计 ---------------- */
-    // cardId 为加密串，传空默认当前登录教师本人；六维统计回落球员卡展示，档案信息按绑定口径算成槽位值
     async fetchPersonalProfile() {
-      const enc = '';
-      try {
-        const [profileRes, dimStatRes] = await Promise.all([
-          personalProfileGetProfile({ cardId: enc, indexNameList: ['teacher_base', 'teacher_honor_2024'] }),
-          personalProfileGetDimensionStat({ cardId: enc })
-        ]);
-        const payload = (profileRes && profileRes.data) || null;
-        this.profileData = payload;
-        // 档案数据与首页同口径：取 teacherData.teacher 后用 computedTeacher 拼成「teacher_指标_字段」的扁平字段名
-        const teacherData = payload && payload.teacherData;
-        if (teacherData && teacherData.teacher) {
-          this.profileArchiveData = computedTeacher(teacherData.teacher);
-        } else {
-          this.profileArchiveData = {};
-        }
-        // 槽位口径：绑定配置在设置页调整后 getProfile 即时生效，前端不写死字段与算法
-        this.profileSlots = buildProfileSlots(payload && payload.bindList, this.profileArchiveData);
-        console.log('profileSlots', this.profileSlots);
-        this.dimStat = (dimStatRes && dimStatRes.data) || null;
-      } catch (err) {
-        // 接口异常已由请求拦截器统一提示，球员卡回落静态演示数据
-        this.profileData = null;
-        this.profileArchiveData = {};
-        this.profileSlots = {};
-        this.dimStat = null;
-      }
+      this.profileError = false;
+      this.statError = false;
+      const [profile, stat] = await Promise.allSettled([
+        personalProfileGetProfile({ cardId: '' }),
+        personalProfileGetDimensionStat({ cardId: '' })
+      ]);
+      this.profileError = profile.status === 'rejected';
+      this.statError = stat.status === 'rejected';
+      this.profileData = profile.value?.data ?? null;
+      this.profileArchiveData = computedTeacher(this.profileData?.teacherData?.teacher || {});
+      this.dimStat = stat.value?.data ?? null;
     },
     /* ---------------- 愿景取数 ---------------- */
     // 拉取我的愿景并补充胶囊展示字段（图标按分类判断：骨干称号类用星形，其余用学位帽）
@@ -313,10 +320,10 @@ export default {
               label,
               peerNum: (data && data.peerNum) || 0,
               // totalRatio 为「超过组内 X%」，无统计结果时为 null 以区分降级态
-              totalRatio: stat ? (stat.totalRatio || 0) : null,
+              totalRatio: readPeerPercent(stat?.totalRatio),
               // 综合得分与组内排名：供同辈对比报告汇总行的分位展示
-              totalScore: stat ? (stat.totalScore || 0) : null,
-              totalRank: stat ? (stat.totalRank || 0) : null,
+              totalScore: stat?.totalScore ?? null,
+              totalRank: stat?.totalRank ?? null,
               // 强弱项维度名（后端判定）与六维明细，均由同辈对比报告汇总展示
               strongDimensions: (stat && stat.strongDimensions) || [],
               weakDimensions: (stat && stat.weakDimensions) || [],
@@ -398,6 +405,9 @@ export default {
     // 重新拉取并统计：重取愿景、更新时点、重置基准指纹，成功后回调子组件展示提示态
     handleRefresh(done) {
       this.loadPortraitData().then(() => {
+        if (this.statError || this.profileError) {
+          return;
+        }
         this.recordSnapshot();
         if (typeof done === 'function') done();
       });

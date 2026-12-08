@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">PROFILE INDEX BIND</div>
       <div class="dlg-title">{{ isEdit ? '编辑绑定配置' : '新增绑定配置' }}</div>
     </div>
     <p class="dlg-desc">槽位＝教师画像原型上的一个展示位置；指标绑定决定该槽位从哪个档案指标取数，统计配置决定按什么口径汇总。</p>
@@ -23,18 +22,13 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="12">
-          <el-form-item label="所属模块" prop="moduleCode">
-            <el-select v-model="form.moduleCode" placeholder="请选择所属模块" style="width:100%">
-              <el-option v-for="item in moduleOptions" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
-          </el-form-item>
-        </el-col>
       </el-row>
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="槽位标识 slotCode">
-            <el-input v-model="form.slotCode" placeholder="如：mainSubject / backbone / awardNum" />
+          <el-form-item label="槽位标识 slotCode" prop="slotCode">
+            <el-select v-model="form.slotCode" placeholder="请选择槽位标识" style="width:100%">
+              <el-option v-for="item in slotCodeOptions" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -118,13 +112,13 @@
       </el-row>
 
       <div class="pb-sec">统计配置<small>取数口径与选项范围</small></div>
-      <el-form-item label="比较方式 compareMethod">
+      <el-form-item v-if="showCompareMethod" label="比较方式 compareMethod">
         <el-radio-group v-model="form.compareMethod" class="pb-radio-row">
           <el-radio v-for="item in compareMethodOptions" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-row :gutter="16">
-        <el-col :span="12">
+      <el-row v-if="showCompareField || showTimeField" :gutter="16">
+        <el-col v-if="showCompareField" :span="24">
           <el-form-item label="数据比较字段 compareFieldName">
             <el-select v-model="form.compareFieldName" clearable placeholder="默认取绑定字段" style="width:100%">
               <el-option
@@ -136,9 +130,9 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="12">
+        <el-col v-if="showTimeField" :span="24">
           <el-form-item label="时间轴字段 timeFieldName">
-            <el-select v-model="form.timeFieldName" clearable placeholder="不按时间分组" style="width:100%">
+            <el-select v-model="form.timeFieldName" clearable placeholder="按该字段排序取最新记录" style="width:100%">
               <el-option
                 v-for="field in indexFieldOptions"
                 :key="field.name"
@@ -149,12 +143,11 @@
           </el-form-item>
         </el-col>
       </el-row>
-      <el-form-item label="字段数据选项范围 fieldScopeOptions">
+      <el-form-item v-if="scopeOptionList.length" label="字段数据选项范围 fieldScopeOptions">
         <div class="pb-chk-list">
-          <el-checkbox-group v-if="scopeOptionList.length" v-model="fieldScopeKeys" class="pe-optrange">
+          <el-checkbox-group v-model="fieldScopeKeys" class="pe-optrange">
             <el-checkbox v-for="option in scopeOptionList" :key="option.key" :label="option.key">{{ option.value }}</el-checkbox>
           </el-checkbox-group>
-          <span v-else class="pe-hint">当前字段无候选项：仅 select / mulSelect / radioGroup / checkboxGroup 类字段可限定选项范围。</span>
         </div>
         <div class="pe-hint">勾选项用于展示时 key → value 转换；不勾选表示不限制。</div>
       </el-form-item>
@@ -210,8 +203,9 @@
 <script>
 import {
   BIND_TYPE_OPTIONS,
-  MODULE_OPTIONS,
+  SLOT_CODE_OPTIONS,
   COMPARE_METHOD_OPTIONS,
+  COMPARE_METHOD,
   IS_ENABLE_OPTIONS,
   INDEX_TYPE_TEXT,
   createDefaultBindForm,
@@ -237,12 +231,12 @@ export default {
       statForm: createDefaultStatConfigForm(),
       // 模板消费的枚举需挂到实例上
       bindTypeOptions: BIND_TYPE_OPTIONS,
-      moduleOptions: MODULE_OPTIONS,
+      slotCodeOptions: SLOT_CODE_OPTIONS,
       compareMethodOptions: COMPARE_METHOD_OPTIONS,
       enableOptions: IS_ENABLE_OPTIONS,
       rules: {
         bindType: [{ required: true, message: '请选择绑定类型', trigger: 'change' }],
-        moduleCode: [{ required: true, message: '请选择所属模块', trigger: 'change' }],
+        slotCode: [{ required: true, message: '请选择槽位标识', trigger: 'change' }],
         showLabel: [{ required: true, whitespace: true, message: '请输入显示名称', trigger: 'blur' }],
         indexName: [{ required: true, message: '请选择指标', trigger: 'change' }],
         indexFieldName: [{ required: true, message: '请选择指标字段', trigger: 'change' }]
@@ -276,6 +270,17 @@ export default {
     // 选项范围的可勾选项取自当前指标字段的候选项
     scopeOptionList() {
       return (this.currentField && this.currentField.options) || [];
+    },
+    // 对象表单按字段全名直接取值。数组表单按比较方式选择辅助字段。
+    showCompareMethod() {
+      return this.form.indexType !== 'objectform';
+    },
+    showCompareField() {
+      const method = Number(this.form.compareMethod);
+      return this.showCompareMethod && (method === COMPARE_METHOD.MAX || method === COMPARE_METHOD.DISTINCT);
+    },
+    showTimeField() {
+      return this.showCompareMethod && Number(this.form.compareMethod) === COMPARE_METHOD.LATEST;
     },
     // 界面是候选项 key 数组，存回 form 时为 key-value JSON 数组字符串
     fieldScopeKeys: {
@@ -327,15 +332,14 @@ export default {
       const normalizeText = (value) => String(value == null ? '' : value).trim();
       const payload = {
         bindType: Number(this.form.bindType),
-        moduleCode: Number(this.form.moduleCode),
         slotCode: normalizeText(this.form.slotCode),
         showLabel: normalizeText(this.form.showLabel),
         indexName: this.form.indexName,
         indexType: this.form.indexType,
         indexFieldName: this.form.indexFieldName,
         compareMethod: Number(this.form.compareMethod),
-        compareFieldName: this.form.compareFieldName || '',
-        timeFieldName: this.form.timeFieldName || '',
+        compareFieldName: this.showCompareField ? this.form.compareFieldName || '' : '',
+        timeFieldName: this.showTimeField ? this.form.timeFieldName || '' : '',
         fieldScopeOptions: this.form.fieldScopeOptions || '',
         specialOptionKeys: normalizeText(this.form.specialOptionKeys),
         unitLabel: normalizeText(this.form.unitLabel),
@@ -387,7 +391,7 @@ export default {
   margin-right: 0;
 }
 
-/* 字段选项范围：候选项换行排列，空态提示与勾选区等高展示 */
+/* 字段选项范围：候选项换行排列，勾选行保持稳定高度 */
 .pb-chk-list {
   display: flex;
   flex-wrap: wrap;
@@ -397,10 +401,6 @@ export default {
   border-radius: 8px;
   padding: 6px 12px;
   width: 100%;
-}
-
-.pb-chk-list .pe-hint {
-  margin-top: 0;
 }
 
 /* 扩展统计配置的次级标题：与一级分组标题错开层级 */

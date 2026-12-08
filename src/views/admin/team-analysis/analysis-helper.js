@@ -15,9 +15,12 @@ export function mean(arr) {
 }
 
 // ---- 数值区间条件 ----
-// 区间下拉展示文案：与接口结构分布的区段 label 写法一致（后端含头不含尾，展示为「20-24」）
+// 区间下拉展示文案：首档包含开始值至开始值 + 步长，后续档从上一档上限 + 1 开始（如 0-5、6-10）
 export function rangeBucketLabel(dim, start) {
-  return `${start}-${start + num(dim.step) - 1}`;
+  const lower = num(start);
+  const upper = lower + num(dim.step);
+  const displayLower = lower === num(dim.start) ? lower : lower + 1;
+  return `${displayLower}-${upper}`;
 }
 
 // 数值维度的区间下拉项：[{ start, label }]，start 作为选项值参与条件提交
@@ -37,7 +40,7 @@ export function rangeCriteriaLabel(dim, start) {
 
 // ---- 维度统计（teacherList[].dimensionDataList）----
 // 维度数据的归组键：优先维度 id，缺失时退化为维度名称
-function dimensionKey(item) {
+export function dimensionKey(item) {
   const id = item.dimensionId;
   return id === undefined || id === null || id === '' ? String(item.dimensionTitle) : String(id);
 }

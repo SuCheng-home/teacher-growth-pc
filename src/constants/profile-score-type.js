@@ -18,7 +18,7 @@ export const IS_ENABLE_OPTIONS = [
 ];
 
 // 徽章默认配色：新增档位未选色时使用
-export const DEFAULT_BADGE_COLOR = '#245f51';
+export const DEFAULT_BADGE_COLOR = '#1d6ae5';
 
 /**
  * 新增/编辑档位的空表单，字段名与接口请求体一一对应

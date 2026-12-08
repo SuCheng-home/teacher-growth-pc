@@ -1,89 +1,118 @@
 <template>
-  <!-- 画像总览（球员卡）：综合发展指数 + 荣誉徽章 + 六维属性条，优先用接口六维统计渲染，无数据时回落设计稿静态演示数值 -->
   <section id="sec-card">
     <div class="player-card">
       <div class="pc-top">
-        <div class="pc-avatar">{{ nameInitial }}<span>{{ profile.subject }}</span></div>
+        <div class="pc-avatar">
+          <img v-if="teacherAvatar" class="pc-avatar-img" :src="teacherAvatar" :onerror="avatarLoadError" alt="">
+          <span v-else>{{ teacherName ? teacherName.charAt(0) : '—' }}</span>
+        </div>
         <div class="pc-id">
-          <h2>{{ teacherName }} <!-- <span class="pos">{{ profile.subjectLabel }}</span> --></h2>
-          <!-- <div class="meta">{{ schoolLine }}</div> -->
+          <h2>
+            {{ teacherName }}
+            <span v-if="subject" class="pos">{{ subject }}</span>
+          </h2>
+          <div v-if="meta" class="meta">{{ meta }}</div>
         </div>
         <div class="pc-ovr">
-          <div class="n">{{ overallIndex }}</div>
-          <div class="l">{{ card.overallLabel }}</div>
-          <!-- <div class="tag">{{ card.typeTag }}</div> -->
+          <div class="n">{{ overallIndex ?? '—' }}</div>
+          <div class="l">综合发展指数</div>
+          <div v-if="typeTag" class="tag">{{ typeTag }}</div>
         </div>
       </div>
-      <!-- <div class="pc-badges">
-        <span v-for="item in card.badges" :key="item.icon + item.text" class="badge">
-          <i :data-lucide="item.icon"></i>{{ item.text }}
+      <div v-if="badgeList.length" class="pc-badges">
+        <span v-for="(item, index) in badgeList" :key="item.showLabel + item.text + index" class="badge">
+          <i data-lucide="award"></i>{{ item.text }}
         </span>
-      </div> -->
-      <div class="pc-attrs">
-        <div v-for="item in attrs" :key="item.name" class="attr">
+      </div>
+      <div v-if="attrs.length" class="pc-attrs">
+        <div v-for="(item, index) in attrs" :key="item.name + index" class="attr">
           <span class="an">{{ item.name }}</span>
-          <div class="ab"><i :class="'v-' + tierOf(item.score)" :style="{ width: item.score + '%' }"></i></div>
-          <span class="av">{{ item.score }}</span>
+          <div class="ab">
+            <i v-if="item.score != null" :class="'v-' + tierOf(item.score)" :style="{ width: item.score + '%' }"></i>
+          </div>
+          <span class="av">{{ item.score ?? '—' }}</span>
         </div>
       </div>
+      <p v-if="!loading && (statError || profileError)" class="pc-message" role="alert">
+        {{ statError ? '画像统计加载失败' : '画像档案加载失败' }}
+        <button type="button" class="pc-retry" @click="$emit('retry')">重试</button>
+      </p>
+      <p v-else-if="!loading && overallIndex == null && !hasDimensionScores" class="pc-message">
+        暂无画像统计数据
+      </p>
     </div>
   </section>
 </template>
 
 <script>
-import { PORTRAIT_PLAYER_CARD, PORTRAIT_TEACHER_PROFILE, scoreTier } from '@/constants/growth-portrait';
+import { mixin } from 'auth-layout-zw';
+import { scoreTier } from '@/constants/growth-portrait';
+
+function normalizeScore(score, topScore) {
+  if (
+    (typeof score !== 'number' && (typeof score !== 'string' || !score.trim()))
+    || (typeof topScore !== 'number' && (typeof topScore !== 'string' || !topScore.trim()))
+  ) {
+    return null;
+  }
+  const value = Number(score);
+  const total = Number(topScore);
+  return Number.isFinite(value) && Number.isFinite(total) && total > 0
+    ? Math.round(Math.min(100, Math.max(0, value * 100 / total)))
+    : null;
+}
 
 export default {
   name: 'PortraitPlayerCard',
   props: {
-    /* 教师姓名（取自鉴权 store，姓氏用于球员卡头像） */
     teacherName: { type: String, default: '' },
-    /* 六维统计（getDimensionStat 的 data）：{ dimensions:[{ dimensionTitle, score, topScore }], totalScore, totalTopScore } */
-    dimStat: { type: Object, default: null }
-  },
-  data() {
-    return {
-      card: PORTRAIT_PLAYER_CARD,
-      profile: PORTRAIT_TEACHER_PROFILE
-    };
+    teacherAvatar: { type: String, default: '' },
+    profileSlots: { type: Object, default: () => ({}) },
+    dimStat: { type: Object, default: null },
+    statError: { type: Boolean, default: false },
+    profileError: { type: Boolean, default: false },
+    loading: { type: Boolean, default: false }
   },
   computed: {
-    // 六维属性条：接口维度名取 dimensionTitle，得分按 score/topScore 归一为百分比；无接口数据回落静态演示值
+    avatarLoadError() {
+      return mixin.avatarLoadError;
+    },
     attrs() {
-      const dimensions = (this.dimStat && this.dimStat.dimensions) || [];
-      if (!dimensions.length) return this.card.attrs;
-      return dimensions.map(item => ({
+      const dimensions = this.dimStat?.dimensions;
+      return Array.isArray(dimensions) ? dimensions.map(item => ({
         name: item.dimensionTitle,
-        score: this.normalizeScore(item.score, item.topScore)
-      }));
+        score: normalizeScore(item.score, item.topScore)
+      })) : [];
     },
-    // 综合发展指数：总分/总分母归一后取整；无接口数据回落静态演示值
+    hasDimensionScores() {
+      return this.attrs.some(item => item.score != null);
+    },
     overallIndex() {
-      if (!this.dimStat || !this.dimStat.dimensions) return this.card.overallIndex;
-      const { totalScore, totalTopScore } = this.dimStat;
-      return totalTopScore ? this.normalizeScore(totalScore, totalTopScore) : 0;
+      return normalizeScore(this.dimStat?.totalScore, this.dimStat?.totalTopScore);
     },
-    // 头像取姓名首字（中文姓）
-    nameInitial() {
-      return this.teacherName ? this.teacherName.charAt(0) : '—';
+    typeTag() {
+      return this.dimStat?.scoreType?.typeName || '';
     },
-    // meta 行：学校 · 发展阶段 · 教龄 · 职称
-    schoolLine() {
-      const { school, stage, teachYears, title } = this.profile;
-      return school + ' · ' + stage + ' · 教龄 ' + teachYears + ' 年 · ' + title;
+    subject() {
+      const subject = Object.values(this.profileSlots).flat().find(item => Number(item.bindType) === 4);
+      return this.profileSlots.pos?.[0]?.text || subject?.text || '';
+    },
+    meta() {
+      return (this.profileSlots.meta || []).map(item => item.text).join(' · ');
+    },
+    badgeList() {
+      return this.profileSlots.badges || [];
     }
   },
   methods: {
-    // 得分归一：score/topScore 换算为 0~100 整数百分比（分母无效时归 0）
-    normalizeScore(score, topScore) {
-      const value = Number(score) || 0;
-      const top = Number(topScore) || 0;
-      return top > 0 ? Math.round((value / top) * 100) : 0;
-    },
-    // 分数档位 → 进度条配色类名（v-elite / v-good / v-mid / v-low）
-    tierOf(score) {
-      return scoreTier(score);
-    }
+    tierOf: scoreTier
   }
 };
 </script>
+
+<style scoped>
+.pc-avatar-img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.pc-avatar > span { margin: 0; color: inherit; font: inherit; }
+.pc-message { margin: 16px 0 0; color: #c9d4e6; position: relative; }
+.pc-retry { color: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+</style>

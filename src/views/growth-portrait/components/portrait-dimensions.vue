@@ -2,7 +2,6 @@
   <!-- ② 六维解析：每个维度块 = 评分项对照清单 + 我的水平/可比组中位条形 + 差距解读 + 下一动作 -->
   <section v-show="enabled" id="sec-dims">
     <div class="card">
-      <div class="sec-eyebrow">{{ cfg.eyebrow }}</div>
       <h2 class="sec-h"><i :data-lucide="cfg.icon"></i>{{ cfg.title }}</h2>
       <div class="sec-sub">{{ cfg.sub }}</div>
       <div class="tag-legend">

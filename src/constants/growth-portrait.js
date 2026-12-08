@@ -1,8 +1,7 @@
 /**
  * 我的画像页面常量
  * 来源：portrait_v3.0_20260928.html（教师发展画像报告 v3.0）
- * 口径：本期六维分、球员卡属性、目标缺口与路线均为设计稿静态演示数值，
- * 后端「画像统计」接口就绪后，仅需替换本文件的取数来源，页面模板与样式不动。
+ * 包含报告文案、展示选项及原版静态的六维解析内容。
  */
 import { PROFILE_SHOW_SET_DEFAULT } from './profile-show-set';
 
@@ -62,19 +61,6 @@ export function parseBoldSegments(text) {
     .map((seg, index) => ({ text: seg.replace(/<[^>]+>/g, ''), bold: index % 2 === 1 }))
     .filter(seg => seg.text !== '');
 }
-
-// 教师档案静态信息（姓名取自鉴权 store，不在此处硬编码）
-export const PORTRAIT_TEACHER_PROFILE = {
-  school: '南京市第十三中学',
-  subject: '地理',
-  subjectLabel: '高中地理',
-  stage: '发展期教师',
-  teachYears: 5,
-  title: '二级教师',
-  rank: '十一级',
-  // 报告头副标题：由档案字段拼接，与球员卡 meta 行口径一致
-  reportSub: '高中地理 · 发展期教师（教龄 5 年） · 二级教师 / 十一级'
-};
 
 // 数据时点条的固定口径说明（时间窗 / 状态口径）与刷新按钮文案
 export const PORTRAIT_FRESH_BAR = {
@@ -150,32 +136,6 @@ export const PORTRAIT_GATE_JUDGE_TEXT = {
   pass: '符合',
   pending: '待确认',
   fail: '不符合'
-};
-
-/* ============ ① 画像总览（球员卡） ============ */
-// 综合发展指数与类型标签
-export const PORTRAIT_PLAYER_CARD = {
-  overallIndex: 76,
-  overallLabel: '综合发展指数',
-  typeTag: '教学见长型',
-  // 荣誉徽章行
-  badges: [
-    { icon: 'refresh-cw', text: '完成高中循环教学' },
-    { icon: 'graduation-cap', text: '带过 1 届高三毕业班' },
-    { icon: 'users', text: '班主任 3.5 年' },
-    { icon: 'trophy', text: '指导学生全国一等奖' },
-    { icon: 'medal', text: '第十届玄武区优秀青年教师' },
-    { icon: 'flag', text: '中共党员' }
-  ],
-  // 六维属性条（静态演示数值，计分引擎接入后由接口下发）
-  attrs: [
-    { name: '教学实践', score: 88 },
-    { name: '教研科研', score: 64 },
-    { name: '德育工作', score: 85 },
-    { name: '示范引领', score: 72 },
-    { name: '管理履职', score: 78 },
-    { name: '专业研修', score: 70 }
-  ]
 };
 
 /* ============ ② 六维解析 ============ */

@@ -1,5 +1,4 @@
 import { fileURLToPath, URL } from 'node:url'
-import { existsSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
 import vue2 from '@vitejs/plugin-vue2'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
@@ -9,21 +8,10 @@ export default defineConfig(({ mode, command }) => {
   const envTarget = env.VITE_ENV_TARGET || mode
   const isBuild = command === 'build'
 
-  // 内网私有包（auth-layout-zw 等）未安装时（如外网沙箱预览），自动改用 dev-stubs 下的本地替身
-  const useAuthStubs = !isBuild && !existsSync(fileURLToPath(new URL('./node_modules/auth-layout-zw/package.json', import.meta.url)))
-  const stub = file => fileURLToPath(new URL(`./dev-stubs/${file}`, import.meta.url))
-  const authStubAliases = useAuthStubs
-    ? [
-        { find: /^auth-layout-zw$/, replacement: stub('auth-layout-zw.js') },
-        { find: /^auth-layout-components\/.*\.css$/, replacement: stub('empty.css') },
-        { find: /^auth-zw-components\/vue\/FileUploader$/, replacement: stub('FileUploader.js') },
-        { find: /^auth-zw-components\/vue\/RichTextEditor$/, replacement: stub('RichTextEditor.js') }
-      ]
-    : []
-  const privateDeps = ['auth-layout-zw', 'auth-layout-components', 'auth-zw-components', 'cos-js-sdk-v5', 'vod-js-sdk-v6', 'spark-md5', 'compressorjs', 'js-md5']
-
   return {
     base: isBuild ? '/thDevelopment/' : '/',
+    // 学校平台的上传组件依赖预构建的 CommonJS SDK，各环境单独缓存。
+    cacheDir: `node_modules/.vite/teacher-growth-${mode}`,
 
     plugins: [
       vue2(),
@@ -39,7 +27,6 @@ export default defineConfig(({ mode, command }) => {
 
     resolve: {
       alias: [
-        ...authStubAliases,
         { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
         { find: /^vue$/, replacement: 'vue/dist/vue.esm.js' }
       ],
@@ -71,10 +58,10 @@ export default defineConfig(({ mode, command }) => {
     },
 
     server: {
+      host: '127.0.0.1',
       port: 8080,
-      open: false,
-      // v0 预览沙箱域名（每次会话的子域名会变化，故按后缀放行）
-      allowedHosts: ['.v0.build', '.vercel.run']
+      proxy: { '/school-review-api': { target: 'http://127.0.0.1:8765', changeOrigin: true } },
+      open: false
     },
 
     build: {
@@ -115,7 +102,7 @@ export default defineConfig(({ mode, command }) => {
         // cos-js-sdk-v5 / vod-js-sdk-v6 等 CJS 包，不预构建会报 "does not provide an export named 'default'"，
         // 导致懒加载路由组件解析失败、页面跳转卡死
         'auth-zw-components', 'cos-js-sdk-v5', 'vod-js-sdk-v6', 'spark-md5', 'compressorjs', 'js-md5'
-      ].filter(dep => !useAuthStubs || !privateDeps.includes(dep))
+      ]
     }
   }
 })

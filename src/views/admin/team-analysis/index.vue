@@ -4,7 +4,6 @@
     <!-- 页面抬头 -->
     <section class="page-heading">
       <div>
-        <div class="eyebrow">SCHOOL-LEVEL PEER BENCHMARK</div>
         <h1>同辈对标 · 全校分析<span>按条件圈定教师群体，做全校层面的结构与成长分析</span></h1>
       </div>
     </section>
@@ -37,6 +36,7 @@
 
 <script>
 import { getSchoolCompareDataForAdmin, peerCompareRecordGetSchoolLatest } from '@/api/peer-setting';
+import { computedTeacher } from '@/utils/archive';
 import { num } from './analysis-helper';
 import TeamConditionCard from './components/team-condition-card.vue';
 import TeamOverviewPanel from './components/team-overview-panel.vue';
@@ -91,7 +91,15 @@ export default {
       return (this.statData && this.statData.structure) || [];
     },
     teacherList() {
-      return (this.statData && this.statData.teacherList) || [];
+      const list = (this.statData && this.statData.teacherList) || [];
+      return list.map((row) => {
+        const archive = row.teacher || {};
+        // 统计记录中的档案按指标分组。已保存的全名字段仍可直接读取。
+        const groupedArchive = Object.fromEntries(Object.entries(archive).filter(([name, value]) => (
+          !name.startsWith('teacher_') && value && typeof value === 'object'
+        )));
+        return { ...row, teacher: { ...computedTeacher(groupedArchive), ...archive } };
+      });
     },
     loadingText() {
       return '同辈对比统计中…';

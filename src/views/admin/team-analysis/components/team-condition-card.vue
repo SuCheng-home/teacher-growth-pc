@@ -3,7 +3,7 @@
   <section v-loading="loading" class="card">
     <div class="card-head">
       <h2><i data-lucide="sliders-horizontal"></i>选择同辈组合</h2>
-      <span class="side">勾选条件并选定取值后自动统计 · 不选取值表示该条件不限制，全部取消即按全校口径统计</span>
+      <span class="side">勾选条件并选定取值后自动统计 · 至少保留一个勾选条件</span>
     </div>
     <div class="filters">
       <button v-for="dim in dims" :key="dim.key" class="fcond" :class="{ on: checked[dim.key] }" @click="toggleCond(dim)">
@@ -232,6 +232,10 @@ export default {
       return rangeBucketsOf(dim);
     },
     toggleCond(dim) {
+      if (this.checked[dim.key] && this.activeDims.length <= 1) {
+        this.$message({ message: '至少保留一个勾选条件', duration: 2000 });
+        return;
+      }
       this.checked[dim.key] = !this.checked[dim.key];
       // 勾选即默认选中第一个候选取值，取消勾选清空
       this.values[dim.key] = this.checked[dim.key] ? this.firstOptionOf(dim) : '';

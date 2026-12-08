@@ -178,6 +178,16 @@ export function visionTeacherGoalGoalOptions() {
   })
 }
 
+// 7.5 当前所处目标列表
+// 每个分类仅返回教师已达成目标中 sortNo 最大的一条，作为首页成长阶梯的当前阶段
+// 响应 data：AiVisionGoal 数组（含 id、goalName、categoryCode、categoryName、goalOptionKey 等）
+export function visionTeacherGoalCurrentGoals() {
+  return request({
+    url: '/teacherDevelop/aiAnalysis/visionTeacherGoal/currentGoals',
+    method: 'get'
+  })
+}
+
 // ---------------------------------------------------------------------------
 // 成长愿景 - 分析（/teacherDevelop/aiAnalysis/visionAnalysis）
 // 教师端「重新拉取并分析」：拉取档案数据→按标准结构骨架驱动 AI 异步分析→

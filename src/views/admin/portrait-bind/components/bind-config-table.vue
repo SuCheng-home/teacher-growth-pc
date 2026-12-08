@@ -2,14 +2,10 @@
   <div class="card">
     <div class="card-head">
       <h2><i data-lucide="table-2"></i>绑定配置列表</h2>
-      <span class="side">按「所属模块 + 排序号」升序 · 共 <b class="num">{{ bindList.length }}</b> 条</span>
+      <span class="side">按「排序号」升序 · 共 <b class="num">{{ bindList.length }}</b> 条</span>
     </div>
-    <div class="card-sub">同一绑定类型可在不同所属模块分别配置（如「竞赛/获奖」在能力业绩与辐射引领各一条）；停用后画像端不再展示该槽位。</div>
+    <div class="card-sub">停用后画像端将隐藏该条配置。</div>
     <div class="pb-filter">
-      <span class="pb-lbl">所属模块</span>
-      <el-select v-model="query.moduleCode" size="small" clearable placeholder="全部模块" style="width:140px">
-        <el-option v-for="item in moduleOptions" :key="item.value" :label="item.label" :value="item.value" />
-      </el-select>
       <span class="pb-lbl">绑定类型</span>
       <el-select v-model="query.bindType" size="small" clearable placeholder="全部类型" style="width:160px">
         <el-option v-for="item in bindTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
@@ -39,9 +35,6 @@
           <template slot-scope="{ row }">
             <span class="tag mut">{{ bindTypeText(row.bindType) }}</span>
           </template>
-        </el-table-column>
-        <el-table-column label="所属模块" width="100">
-          <template slot-scope="{ row }">{{ moduleText(row.moduleCode) }}</template>
         </el-table-column>
         <!-- <el-table-column label="槽位标识" width="120">
           <template slot-scope="{ row }">
@@ -98,7 +91,7 @@
     </div>
     <!-- <div class="pb-note">
       <i data-lucide="database" style="width:13px;height:13px;flex-shrink:0;margin-top:3px"></i>
-      <span>对应配置表：<b class="mono">ai_profile_index_bind_info</b>（bindType / moduleCode / slotCode / indexName / indexFieldName / compareMethod / timeFieldCode / fieldScopeOptions / specialOptionKeys / unitLabel / statConfig / sortNo / isEnable）。</span>
+      <span>对应配置表：<b class="mono">ai_profile_index_bind_info</b>（bindType / slotCode / indexName / indexFieldName / compareMethod / timeFieldCode / fieldScopeOptions / specialOptionKeys / unitLabel / statConfig / sortNo / isEnable）。</span>
     </div> -->
   </div>
 </template>
@@ -106,7 +99,6 @@
 <script>
 import {
   BIND_TYPE_OPTIONS,
-  MODULE_OPTIONS,
   COMPARE_METHOD_OPTIONS,
   COMPARE_METHOD_TAG_CLS,
   IS_ENABLE,
@@ -120,12 +112,10 @@ export default {
   data() {
     return {
       // 模板消费的枚举需挂到实例上
-      moduleOptions: MODULE_OPTIONS,
       bindTypeOptions: BIND_TYPE_OPTIONS,
       enableOptions: IS_ENABLE_OPTIONS,
       // 筛选条件按「搜索」按钮提交，避免下拉每次变化都请求接口
       query: {
-        moduleCode: '',
         bindType: '',
         isEnable: ''
       },
@@ -146,10 +136,9 @@ export default {
     this.loadList();
   },
   methods: {
-    // 列表接口按 moduleCode / bindType / isEnable 筛选，空值不传表示不过滤
+    // 列表接口按 bindType / isEnable 筛选，空值表示不过滤。
     async loadList() {
       const params = {};
-      if (this.query.moduleCode) params.moduleCode = this.query.moduleCode;
       if (this.query.bindType) params.bindType = this.query.bindType;
       if (this.query.isEnable) params.isEnable = this.query.isEnable;
       this.loading = true;
@@ -164,7 +153,7 @@ export default {
       }
     },
     resetFilter() {
-      this.query = { moduleCode: '', bindType: '', isEnable: '' };
+      this.query = { bindType: '', isEnable: '' };
       this.loadList();
     },
     // 供页面在新增/编辑/删除/启停后触发重新取数
@@ -173,9 +162,6 @@ export default {
     },
     bindTypeText(bindType) {
       return resolveOptionLabel(BIND_TYPE_OPTIONS, bindType) || '—';
-    },
-    moduleText(moduleCode) {
-      return resolveOptionLabel(MODULE_OPTIONS, moduleCode) || '—';
     },
     compareMethodText(compareMethod) {
       return resolveOptionLabel(COMPARE_METHOD_OPTIONS, compareMethod) || '—';
@@ -217,7 +203,7 @@ export default {
 /* 编辑为正向操作，沿用品牌绿 */
 .pb-ops .op-edit {
   color: var(--green);
-  border-color: #cfe0d6;
+  border-color: #c9d4e6;
 }
 
 .pb-ops .op-edit:hover {
@@ -246,7 +232,7 @@ export default {
   margin-bottom: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fafbfa;
+  background: #fafafb;
 }
 
 /* 筛选字段标签，与下拉框同一行基线对齐 */

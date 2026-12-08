@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 208" width="192" height="208">
+  <!-- 默认教师证件照（插画）：未上传头像时画像卡使用；学院蓝底、深蓝西装，与首页配色一致 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef5ff"/>
+      <stop offset="1" stop-color="#d4e4fb"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.38" r="0.55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a4f9c"/>
+      <stop offset="1" stop-color="#1a3470"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde3cf"/>
+      <stop offset="1" stop-color="#f6cfb2"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2f2b"/>
+      <stop offset="1" stop-color="#231c19"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="192" height="208" fill="url(#bg)"/>
+  <circle cx="96" cy="84" r="92" fill="url(#glow)"/>
+  <circle cx="26" cy="34" r="5" fill="#ffffff" opacity=".7"/>
+  <circle cx="168" cy="52" r="3.5" fill="#ffffff" opacity=".8"/>
+  <circle cx="160" cy="24" r="2" fill="#b9d2f7"/>
+
+  <!-- 后发 -->
+  <path d="M52 92c-4-36 16-62 44-62s48 24 45 62c-1 14-4 30-9 40H62c-6-10-9-24-10-40z" fill="url(#hair)"/>
+
+  <!-- 身体：西装 + 衬衫 -->
+  <path d="M24 208c2-36 22-56 52-62h40c30 6 50 26 52 62z" fill="url(#suit)"/>
+  <path d="M76 146l20 26 20-26-4-2H80z" fill="#ffffff"/>
+  <path d="M96 172l-20-26-12 6 18 40z" fill="#22458a"/>
+  <path d="M96 172l20-26 12 6-18 40z" fill="#22458a"/>
+  <path d="M90 158h12l-2 7h-8z" fill="#1d6ae5"/>
+  <path d="M92 165h8l4 34-8 7-8-7z" fill="#1d6ae5"/>
+  <rect x="128" y="176" width="16" height="3" rx="1.5" fill="#9fc0f5"/>
+
+  <!-- 脖子 -->
+  <path d="M83 128h26v20c-4 6-22 6-26 0z" fill="#f2c4a4"/>
+
+  <!-- 脸 -->
+  <ellipse cx="96" cy="92" rx="35" ry="40" fill="url(#skin)"/>
+  <ellipse cx="60" cy="96" rx="6" ry="9" fill="#f6cfb2"/>
+  <ellipse cx="132" cy="96" rx="6" ry="9" fill="#f6cfb2"/>
+
+  <!-- 刘海 -->
+  <path d="M60 86c0-30 18-46 38-46 22 0 38 16 36 44-10-6-20-18-24-28-10 14-30 24-50 30z" fill="url(#hair)"/>
+
+  <!-- 眉眼 -->
+  <path d="M74 84c5-4 12-4 16 0" stroke="#3a2f2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M102 84c4-4 11-4 16 0" stroke="#3a2f2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="82" cy="96" rx="4.5" ry="5.5" fill="#2b2320"/>
+  <ellipse cx="110" cy="96" rx="4.5" ry="5.5" fill="#2b2320"/>
+  <circle cx="83.6" cy="94" r="1.6" fill="#ffffff"/>
+  <circle cx="111.6" cy="94" r="1.6" fill="#ffffff"/>
+
+  <!-- 腮红 / 鼻 / 嘴 -->
+  <ellipse cx="72" cy="110" rx="7" ry="4" fill="#f4a9a0" opacity=".45"/>
+  <ellipse cx="120" cy="110" rx="7" ry="4" fill="#f4a9a0" opacity=".45"/>
+  <path d="M95 102c-1 4-2 6 1 7" stroke="#e2aa8c" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M86 115c6 6 14 6 20 0" stroke="#c46a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

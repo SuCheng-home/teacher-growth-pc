@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 208" width="192" height="208">
+  <!-- 教育行业默认头像：中性人物与打开的书本，不包含姓名或性别特征 -->
+  <defs>
+    <linearGradient id="bg" x1="20" y1="0" x2="172" y2="208" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F8FF"/>
+      <stop offset="0.52" stop-color="#D7E5F8"/>
+      <stop offset="1" stop-color="#ACC9EE"/>
+    </linearGradient>
+    <linearGradient id="figure" x1="96" y1="42" x2="96" y2="166" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5689D5"/>
+      <stop offset="1" stop-color="#28539A"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="96" y1="140" x2="96" y2="194" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EDF4FF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="192" height="208" fill="url(#bg)"/>
+
+  <!-- 几何背景与知识星点 -->
+  <circle cx="166" cy="24" r="76" fill="#FFFFFF" fill-opacity="0.22"/>
+  <circle cx="18" cy="190" r="64" fill="none" stroke="#FFFFFF" stroke-opacity="0.3"/>
+  <path d="M-24 148C38 66 112 58 216 132" fill="none" stroke="#FFFFFF" stroke-opacity="0.34"/>
+  <path d="M-16 176C48 104 122 100 220 158" fill="none" stroke="#FFFFFF" stroke-opacity="0.2"/>
+  <g fill="#FFFFFF" fill-opacity="0.62">
+    <circle cx="28" cy="34" r="2.5"/>
+    <circle cx="42" cy="34" r="2.5"/>
+    <circle cx="28" cy="48" r="2.5"/>
+    <circle cx="42" cy="48" r="2.5"/>
+  </g>
+  <path d="M154 30L157.6 41.4L169 45L157.6 48.6L154 60L150.4 48.6L139 45L150.4 41.4L154 30Z" fill="#F4C978"/>
+  <circle cx="164" cy="78" r="4" fill="#FFFFFF" fill-opacity="0.72"/>
+
+  <!-- 中性人物：仅以轮廓表达，不刻画面部和发型 -->
+  <circle cx="96" cy="91" r="65" fill="#FFFFFF" fill-opacity="0.34" stroke="#FFFFFF" stroke-opacity="0.64"/>
+  <circle cx="96" cy="66" r="22" fill="url(#figure)"/>
+  <path d="M45 160C48 124 67 102 96 102C125 102 144 124 147 160V174H45V160Z" fill="url(#figure)"/>
+  <path d="M82 106L96 119L110 106" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 120V139" fill="none" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 打开的书本：教育行业核心识别元素 -->
+  <ellipse cx="96" cy="190" rx="62" ry="8" fill="#315B98" fill-opacity="0.1"/>
+  <path d="M38 143C59 137 78 141 96 153V194C78 182 59 178 38 184V143Z" fill="url(#pages)" stroke="#789FCC" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M154 143C133 137 114 141 96 153V194C114 182 133 178 154 184V143Z" fill="url(#pages)" stroke="#789FCC" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M96 153V194" stroke="#789FCC" stroke-width="2" stroke-linecap="round"/>
+  <g fill="none" stroke="#A9BEDA" stroke-width="2" stroke-linecap="round">
+    <path d="M50 153C63 151 75 154 85 160"/>
+    <path d="M50 163C63 161 75 164 85 170"/>
+    <path d="M107 160C117 154 129 151 142 153"/>
+    <path d="M107 170C117 164 129 161 142 163"/>
+  </g>
+  <path d="M124 143H133V164L128.5 160.5L124 164V143Z" fill="#F4C978"/>
+</svg>

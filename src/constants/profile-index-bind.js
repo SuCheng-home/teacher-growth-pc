@@ -25,6 +25,14 @@ export const MODULE_OPTIONS = [
   { value: 5, label: '发展阶段' }
 ];
 
+// 球员卡槽位：与 portrait-player-card 三个展示位置一一对应
+// pos 学科标签（姓名旁）/ meta 学校信息行（姓名下）/ badges 荣誉徽章行
+export const SLOT_CODE_OPTIONS = [
+  { value: 'pos', label: '学科标签（姓名旁 pos）' },
+  { value: 'meta', label: '学校信息行（meta）' },
+  { value: 'badges', label: '荣誉徽章行（pc-badges）' }
+];
+
 // 比较方式：1计数 2最大值 3去重计数 4直取值/最新值（arrayform 按时间轴字段取最新记录）
 export const COMPARE_METHOD_OPTIONS = [
   { value: 1, label: '计数（人次/条数）' },
@@ -301,6 +309,7 @@ function resolveProfileSlot(bind, teacherArchive) {
   const join = statConfig.join || DEFAULT_JOIN;
   const slotBase = {
     slotCode: bind.slotCode || '',
+    sortNo: Number(bind.sortNo) || 0,
     bindType: bind.bindType,
     showLabel: bind.showLabel || '',
     unitLabel: bind.unitLabel || ''
@@ -359,22 +368,27 @@ function resolveProfileSlot(bind, teacherArchive) {
 
 /**
  * getProfile 返回的绑定配置 + 教师档案 → 各槽位展示值
- * 约定：只输出启用中的绑定、按 sortNo 升序（对象键序即渲染顺序）、空值槽位不输出
+ * 仅输出启用且取到值的绑定。同一槽位按 sortNo 升序保留多条配置。
  * @param {Array} bindList - getProfile 的 bindList
  * @param {Object} teacherArchive - teacherData.teacher 经 computedTeacher 扁平化后的档案对象
- * @returns {Object} 形如 { [slotCode]: { slotCode, bindType, showLabel, unitLabel, value, text, isSpecial } }
+ * @returns {Object} 以 slotCode 为键，值为对应的展示项数组
  */
 export function buildProfileSlots(bindList, teacherArchive) {
   const archive = teacherArchive || {};
   const enabledList = (bindList || [])
     .filter((bind) => Number(bind.isEnable) !== IS_ENABLE.DISABLE)
     .sort((prevBind, nextBind) => Number(prevBind.sortNo || 0) - Number(nextBind.sortNo || 0));
-  const profileSlots = {};
+  const profileSlots = Object.create(null);
   enabledList.forEach((bind) => {
     const slot = resolveProfileSlot(bind, archive);
-    if (!slot) return;
-    // 未配置槽位标识时按绑定类型兜底，保证原型固定槽位仍能取到值
-    profileSlots[bind.slotCode || 'bindType' + bind.bindType] = slot;
+    if (!slot) {
+      return;
+    }
+    const slotKey = bind.slotCode || 'bindType' + bind.bindType;
+    if (!profileSlots[slotKey]) {
+      profileSlots[slotKey] = [];
+    }
+    profileSlots[slotKey].push(slot);
   });
   return profileSlots;
 }

@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">PORTRAIT SETTINGS</div>
         <h1>我的画像设置</h1>
       </div>
       <div class="bar">

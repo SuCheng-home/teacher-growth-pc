@@ -2,7 +2,6 @@
   <!-- ④ AI 综合研判：结论导语 + 达标/缺口双列 + 补齐路径（全部取自最近成功分析结果） -->
   <section v-show="enabled" id="sec-ai">
     <div class="card">
-      <div class="sec-eyebrow">{{ cfg.eyebrow }}</div>
       <h2 class="sec-h"><i :data-lucide="cfg.icon"></i>{{ cfg.title }}</h2>
       <div class="sec-sub">{{ cfg.sub }}</div>
 
@@ -32,7 +31,7 @@
           </div>
           <div class="verdict-cols">
             <div class="verdict-col">
-              <h4><i :data-lucide="cfg.okIcon" style="color:#2f7a68"></i>{{ cfg.okTitle }}</h4>
+              <h4><i :data-lucide="cfg.okIcon" style="color:#2f74e8"></i>{{ cfg.okTitle }}</h4>
               <ul>
                 <li v-for="(item, idx) in okItems" :key="'ok-' + idx"><i></i>{{ item }}</li>
               </ul>

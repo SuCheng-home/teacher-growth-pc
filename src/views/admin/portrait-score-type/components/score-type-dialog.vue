@@ -9,7 +9,6 @@
     @close="$emit('close')"
   >
     <div slot="title">
-      <div class="dlg-eyebrow">SCORE TYPE</div>
       <div class="dlg-title">{{ isEdit ? '编辑类型' : '新增类型' }}</div>
     </div>
     <p class="dlg-desc">每条 = 一个分数段档位。档位序号 1 为最高档，画像显示「档位N：类型名称」；上限可空＝无上限（最高档留空，显示「X 分及以上」），命中按下限降序取第一个「指数 ≥ 下限」的档位。</p>

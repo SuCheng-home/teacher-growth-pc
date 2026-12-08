@@ -2,7 +2,6 @@
   <div>
     <div class="page-heading">
       <div>
-        <div class="eyebrow">DEVELOPMENT EVENTS</div>
         <h1>发展大事件管理</h1>
       </div>
       <div class="bar">
@@ -84,7 +83,6 @@
       append-to-body
     >
       <div slot="title">
-        <div class="dlg-eyebrow">{{ modal.isEdit ? 'EDIT EVENT' : 'NEW EVENT' }}</div>
         <div class="dlg-title">{{ modal.isEdit ? '编辑大事件' : '发布大事件' }}</div>
       </div>
       <p class="dlg-desc">发布后与教师端首页「学校教师发展大事件」同源。状态由「开始 / 结束时间」自动判定：结束时间早于当前＝已结束（灰色置底显示）、处于区间内＝进行中、开始时间晚于当前＝未开始。</p>
@@ -337,10 +335,10 @@ export default {
 
 /* 已结束条目置灰（原 table.t tr.done 的 el-table 等价实现） */
 ::v-deep .el-table__row.de-done td {
-  color: #9aa59c;
+  color: #9a9ea5;
 }
 
 ::v-deep .el-table__row.de-done .item b {
-  color: #8a978f;
+  color: #898f98;
 }
 </style>
