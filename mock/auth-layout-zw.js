@@ -26,7 +26,7 @@ const getters = {
   unit: { code: 'njsz13', name: '南京市第十三中学' },
   // 外链菜单（电子档案袋 / 校级评选）在 mock 模式下指回本站
   curRootUrl: '#/mock-external/',
-  permissions: ['vision', 'portrait', 'peer', 'data', 'team', 'ai'].map((k) => `${APP_ORIGIN}-${k}`),
+  permissions: ['vision', 'portrait', 'peer', 'data', 'team', 'ai'].flatMap((k) => [`${APP_ORIGIN}-${k}`, `-${k}`]),
   curAppJson: { name: '教师发展平台', sysAppNicename: '教师发展平台' },
   saasOrgCode: 'njsz13',
   saasOrgJson: { orgCode: 'njsz13', orgType: 3, name: '南京市第十三中学' },
