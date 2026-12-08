@@ -60,6 +60,7 @@ export default defineConfig(({ mode, command }) => {
     server: {
       host: '127.0.0.1',
       port: 8080,
+      allowedHosts: ['sb-5v4yracpzqwr.vercel.run'],
       proxy: { '/school-review-api': { target: 'http://127.0.0.1:8765', changeOrigin: true } },
       open: false
     },
