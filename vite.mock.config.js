@@ -33,22 +33,26 @@ export default defineConfig((env) => {
     exclude: privateDeps
   };
 
-  config.plugins = [
-    ...(config.plugins || []),
-    {
-      name: 'teacher-growth-mock-setup',
-      // order: 'pre'：须在 Vite 内置 HTML 处理之前插入，否则构建时 main.js 标签已被改写
-      transformIndexHtml: {
-        order: 'pre',
-        handler(html) {
-          return html.replace(
-            /<script type="module" src="\/src\/main\.js"><\/script>/,
-            '<script type="module" src="/mock/setup.js"></script>\n  <script type="module" src="/src/main.js"></script>'
-          );
+  const existingPlugins = config.plugins || [];
+  if (!existingPlugins.some((p) => p && p.name === 'teacher-growth-mock-setup')) {
+    config.plugins = [
+      ...existingPlugins,
+      {
+        name: 'teacher-growth-mock-setup',
+        // order: 'pre'：须在 Vite 内置 HTML 处理之前插入，否则构建时 main.js 标签已被改写
+        transformIndexHtml: {
+          order: 'pre',
+          handler(html) {
+            if (html.includes('/mock/setup.js')) return html;
+            return html.replace(
+              /<script type="module" src="\/src\/main\.js"><\/script>/,
+              '<script type="module" src="/mock/setup.js"></script>\n  <script type="module" src="/src/main.js"></script>'
+            );
+          }
         }
       }
-    }
-  ];
+    ];
+  }
 
   config.server = { ...(config.server || {}), port: 8081 };
   return config;

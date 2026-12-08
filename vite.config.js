@@ -1,12 +1,30 @@
+import fs from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue2 from '@vitejs/plugin-vue2'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
+const r = (p) => fileURLToPath(new URL(p, import.meta.url))
+const privateDeps = [
+  'auth-layout-zw',
+  'auth-layout-components',
+  'auth-zw-components',
+  'cos-js-sdk-v5',
+  'vod-js-sdk-v6',
+  'spark-md5',
+  'compressorjs',
+  'js-md5'
+]
+
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const envTarget = env.VITE_ENV_TARGET || mode
   const isBuild = command === 'build'
+  // 预览/沙箱环境未安装内网私有包时，开发模式自动降级到 mock 替身，避免 import-analysis 报错；生产构建与已安装私有包的环境不受影响
+  const hasPrivateAuthDeps = fs.existsSync(r('./node_modules/auth-layout-zw'))
+    && fs.existsSync(r('./node_modules/auth-layout-components'))
+    && fs.existsSync(r('./node_modules/auth-zw-components'))
+  const useMockFallback = !isBuild && !hasPrivateAuthDeps
 
   return {
     base: isBuild ? '/thDevelopment/' : '/',
@@ -22,12 +40,36 @@ export default defineConfig(({ mode, command }) => {
           global: true,
           process: true
         }
-      })
+      }),
+      ...(useMockFallback
+        ? [{
+            name: 'teacher-growth-mock-setup',
+            transformIndexHtml: {
+              order: 'pre',
+              handler(html) {
+                if (html.includes('/mock/setup.js')) return html
+                return html.replace(
+                  /<script type="module" src="\/src\/main\.js"><\/script>/,
+                  '<script type="module" src="/mock/setup.js"></script>\n  <script type="module" src="/src/main.js"></script>'
+                )
+              }
+            }
+          }]
+        : [])
     ],
 
     resolve: {
       alias: [
-        { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+        ...(useMockFallback
+          ? [
+              { find: 'auth-layout-components/dist/index/style.css', replacement: r('./mock/empty.css') },
+              { find: /^auth-layout-components$/, replacement: r('./mock/empty.css') },
+              { find: 'auth-zw-components/vue/FileUploader', replacement: r('./mock/components/FileUploader.vue') },
+              { find: 'auth-zw-components/vue/RichTextEditor', replacement: r('./mock/components/RichTextEditor.vue') },
+              { find: /^auth-layout-zw$/, replacement: r('./mock/auth-layout-zw.js') }
+            ]
+          : []),
+        { find: '@', replacement: r('./src') },
         { find: /^vue$/, replacement: 'vue/dist/vue.esm.js' }
       ],
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
@@ -95,15 +137,20 @@ export default defineConfig(({ mode, command }) => {
       include: [
         'vue', 'vue-router', 'vuex',
         'element-ui', 'axios', 'lodash', 'js-cookie',
-        // auth-layout-zw 及其 UI 组件 peer 依赖 auth-layout-components：
-        // 二者含 CJS 传递依赖（crypto-js / node-rsa / jsencrypt 等），
-        // 显式预构建以保证 Vite 下 CJS→ESM interop 稳定
-        'auth-layout-zw', 'auth-layout-components',
-        // auth-zw-components（FileUploader 上传引擎）同理：其 ESM 产物静态引入
-        // cos-js-sdk-v5 / vod-js-sdk-v6 等 CJS 包，不预构建会报 "does not provide an export named 'default'"，
-        // 导致懒加载路由组件解析失败、页面跳转卡死
-        'auth-zw-components', 'cos-js-sdk-v5', 'vod-js-sdk-v6', 'spark-md5', 'compressorjs', 'js-md5'
-      ]
+        ...(useMockFallback
+          ? []
+          : [
+              // auth-layout-zw 及其 UI 组件 peer 依赖 auth-layout-components：
+              // 二者含 CJS 传递依赖（crypto-js / node-rsa / jsencrypt 等），
+              // 显式预构建以保证 Vite 下 CJS→ESM interop 稳定
+              'auth-layout-zw', 'auth-layout-components',
+              // auth-zw-components（FileUploader 上传引擎）同理：其 ESM 产物静态引入
+              // cos-js-sdk-v5 / vod-js-sdk-v6 等 CJS 包，不预构建会报 "does not provide an export named 'default'"，
+              // 导致懒加载路由组件解析失败、页面跳转卡死
+              'auth-zw-components', 'cos-js-sdk-v5', 'vod-js-sdk-v6', 'spark-md5', 'compressorjs', 'js-md5'
+            ])
+      ],
+      ...(useMockFallback ? { exclude: privateDeps } : {})
     }
   }
 })
